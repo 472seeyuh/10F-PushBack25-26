@@ -9,12 +9,13 @@
 void initialize() {
 	pros::lcd::initialize();
 	chassis.calibrate();
+	chassis.setPose(0, 0, imu.get_heading());
     pros::Task screen_task([&]() {
         while (true) {
             // print robot location to the brain screen
-            pros::lcd::print(0, "X: %f", chassis.getPose().x); // x
-            pros::lcd::print(1, "Y: %f", chassis.getPose().y); // y
-            pros::lcd::print(2, "Theta: %f", chassis.getPose().theta); // heading
+			pros::screen::print(pros::E_TEXT_MEDIUM_CENTER, 1, "X: %f", chassis.getPose().x);
+			pros::screen::print(pros::E_TEXT_MEDIUM_CENTER, 2, "Y: %f", chassis.getPose().y);
+			pros::screen::print(pros::E_TEXT_MEDIUM_CENTER, 3, "Theta: %f", chassis.getPose().theta);
             // delay to save resources
             pros::delay(20);
         }
@@ -28,19 +29,20 @@ void disabled() {}
 void competition_initialize() {}
 
 void autonomous() {
-	chassis.setPose(0, 0, 0);
+	chassis.setPose(0, 0, imu.get_heading());
 	chassis.turnToHeading(90, 100000);
 	chassis.waitUntilDone();
+	
 }
 
 void opcontrol() {
 	pros::Controller controller(pros::E_CONTROLLER_MASTER);
 	left_motors.set_brake_mode(pros::E_MOTOR_BRAKE_COAST);
 	right_motors.set_brake_mode(pros::E_MOTOR_BRAKE_COAST);
-/* 
-	print_tracking_wheels(); */
 
 	double deadzone = 7.5; // deadzone for joystick input
+	bool r1_pressed = false;
+	bool r2_pressed = false;
 
 	while (true) {
 		double fwd = controller.get_analog(ANALOG_LEFT_Y);
@@ -54,24 +56,32 @@ void opcontrol() {
         }
 
 		// other motor actions soon
-		if(controller.get_digital_new_press(DIGITAL_R2)){
-			if(controller.get_digital_new_press(DIGITAL_R1)) {
-				intake_top.move(-127);
-				intake_bottom.move(127);
-			} else {
-				intake_top.move(-127);
-				intake_bottom.move(-127);
-			}
-		}
 		if (controller.get_digital_new_press(DIGITAL_R1)) {
-			if (controller.get_digital_new_press(DIGITAL_R2)) {
-				intake_top.move(-127);
-				intake_bottom.move(127);
-			} else {
-				intake_top.move(127);
-				intake_bottom.move(127);
-			}
-		} else if (controller.get_digital_new_release(DIGITAL_R1) || controller.get_digital_new_release(DIGITAL_R2)) {
+			r1_pressed = true;
+		} 
+		if (controller.get_digital_new_press(DIGITAL_R2)) {
+			r2_pressed = true;
+		}
+
+		if (r1_pressed) {
+			intake_top.move(127);
+			intake_bottom.move(127);
+		} else if (r2_pressed) {
+			intake_top.move(-127);
+			intake_bottom.move(-127);
+		}
+		if (r1_pressed && r2_pressed) {
+			intake_top.move(-127);
+			intake_bottom.move(127);
+		}
+
+		if (controller.get_digital_new_release(DIGITAL_R1)) {
+			r1_pressed = false;
+		}
+		if (controller.get_digital_new_release(DIGITAL_R2)) {
+			r2_pressed = false;
+		}
+		if (!r1_pressed && !r2_pressed) {
 			intake_top.brake();
 			intake_bottom.brake();
 		}

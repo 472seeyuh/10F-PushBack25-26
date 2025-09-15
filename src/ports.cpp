@@ -15,7 +15,7 @@ lemlib::Drivetrain drivetrain(&left_motors, // left motors
                               11.624, // track width (inches) from center of one wheel to the other
                               lemlib::Omniwheel::NEW_325, // 3.25 inch omnis
                               450, // drivetrain rpm 450
-                              8 // 2 for now
+                              2 // 2 for now
 );
 
 // V5 inertial sensor
@@ -29,8 +29,8 @@ pros::Rotation horizontal(15);  // offset -4.246 in
 // instantiating tracking wheel objects with previous sensors, wheel diameters, and offsets
 // for vertical tracking wheels: negative = left, positive = right
 // for horizontal tracking wheels: negative = backwards, positive = forwards
-lemlib::TrackingWheel left_vertical_wheel(&left_vertical, 2.00, -2.857);
-lemlib::TrackingWheel right_vertical_wheel(&right_vertical, 2.00, 2.935);
+lemlib::TrackingWheel left_vertical_wheel(&left_vertical, 2.00, -3.25);
+lemlib::TrackingWheel right_vertical_wheel(&right_vertical, 2.00, 3.25);
 lemlib::TrackingWheel horizontal_wheel(&horizontal, 2.00, -4.246);
 
 // instantiating odometery sensor object with tracking wheels and inertial sensor
@@ -67,9 +67,9 @@ lemlib::ControllerSettings angular_controller(2, // proportional gain (kP)
 );
 
 lemlib::Chassis chassis(drivetrain, // drivetrain settings
-        lateral_controller, // lateral PID controller
-       angular_controller, // angular PID controller
-               odom_sensors); // odometry sensors
+                        lateral_controller, // lateral PID controller
+                        angular_controller, // angular PID controller
+                        odom_sensors); // odometry sensors
 
 // rest of the motors on the robot
 
