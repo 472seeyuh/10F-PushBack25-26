@@ -44,27 +44,49 @@ lemlib::OdomSensors odom_sensors(&left_vertical_wheel, // left vertical tracking
 // these two PID objects are temporary, will tune later
 // lateral PID controller
 lemlib::ControllerSettings lateral_controller(10, // proportional gain (kP)
-                                              0, // integral gain (kI)
-                                              3, // derivative gain (kD)
-                                              3, // anti windup
-                                              1, // small error range, in inches
-                                              100, // small error range timeout, in milliseconds
-                                              3, // large error range, in inches
-                                              500, // large error range timeout, in milliseconds
-                                              20 // maximum acceleration (slew)
+                                            0, // integral gain (kI)
+                                            45, // derivative gain (kD)
+                                            3, // anti windup
+                                            0.7, // small error range, in inches
+                                            100, // small error range timeout, in milliseconds
+                                            3, // large error range, in inches
+                                            500, // large error range timeout, in milliseconds
+                                            0 // maximum acceleration (slew)
 );
 
-// angular PID controller
-lemlib::ControllerSettings angular_controller(2, // proportional gain (kP)
-                                              0, // integral gain (kI)
-                                              10, // derivative gain (kD)
-                                              0, // anti windup
-                                              0, // small error range, in degrees
-                                              0, // small error range timeout, in milliseconds
-                                              0, // large error range, in degrees
-                                              0, // large error range timeout, in milliseconds
-                                              0 // maximum acceleration (slew)
+// angular motion controller
+lemlib::ControllerSettings angular_controller(3.5, // proportional gain (kP)
+                                             0, // integral gain (kI)
+                                             31, // derivative gain (kD)
+                                             3, // anti windup
+                                             1, // small error range, in degrees
+                                             100, // small error range timeout, in milliseconds
+                                             1, // large error range, in degrees
+                                             500, // large error range timeout, in milliseconds
+                                             0 // maximum acceleration (slew)
 );
+// lemlib::ControllerSettings lateral_controller(10, // proportional gain (kP)
+//                                               0, // integral gain (kI)
+//                                               3, // derivative gain (kD)
+//                                               3, // anti windup
+//                                               1, // small error range, in inches
+//                                               100, // small error range timeout, in milliseconds
+//                                               3, // large error range, in inches
+//                                               500, // large error range timeout, in milliseconds
+//                                               20 // maximum acceleration (slew)
+// );
+
+// // angular PID controller
+// lemlib::ControllerSettings angular_controller(2, // proportional gain (kP)
+//                                               0, // integral gain (kI)
+//                                               10, // derivative gain (kD)
+//                                               0, // anti windup
+//                                               0, // small error range, in degrees
+//                                               0, // small error range timeout, in milliseconds
+//                                               0, // large error range, in degrees
+//                                               0, // large error range timeout, in milliseconds
+//                                               0 // maximum acceleration (slew)
+// );
 
 lemlib::Chassis chassis(drivetrain, // drivetrain settings
                         lateral_controller, // lateral PID controller
