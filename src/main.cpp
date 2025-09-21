@@ -1,6 +1,7 @@
 #include "main.h"
 #include "lemlib/api.hpp" // IWYU pragma: keep
 #include "ports.h"
+#include "autos.hpp"
 #include "pros/misc.h"
 #include "pros/misc.hpp"
 #include "helpers.cpp" // IWYU pragma: keep
@@ -29,10 +30,7 @@ void disabled() {}
 void competition_initialize() {}
 
 void autonomous() {
-	chassis.setPose(0, 0, imu.get_heading());
-	chassis.turnToHeading(90, 100000);
-	chassis.waitUntilDone();
-	
+	blue_right();
 }
 
 void opcontrol() {

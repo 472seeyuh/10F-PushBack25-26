@@ -1,0 +1,12 @@
+#include "main.h"
+#include "lemlib/api.hpp" // IWYU pragma: keep
+#include "pros/misc.h"
+#include "pros/misc.hpp"
+#include "helpers.cpp" // IWYU pragma: keep
+
+void blue_right();
+void blue_left();
+void red_right();
+void red_left();
+void blue_solo_awp();
+void red_solo_awp();

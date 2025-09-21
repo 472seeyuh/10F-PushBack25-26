@@ -38,3 +38,9 @@ extern lemlib::Chassis chassis;
 // other motor objects
 extern pros::Motor intake_top;
 extern pros::Motor intake_bottom;
+extern pros::MotorGroup intake;
+
+// pneumatics
+extern pros::adi::DigitalOut matchloader;
+extern pros::adi::DigitalOut stopper;
+
