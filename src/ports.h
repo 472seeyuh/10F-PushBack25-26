@@ -38,3 +38,5 @@ extern lemlib::Chassis chassis;
 // other motor objects
 extern pros::Motor intake_top;
 extern pros::Motor intake_bottom;
+extern pros::adi::DigitalOut scraper;
+extern pros::adi::DigitalOut hood;

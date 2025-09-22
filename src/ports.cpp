@@ -34,7 +34,7 @@ lemlib::TrackingWheel right_vertical_wheel(&right_vertical, 2.00, 2.935);
 lemlib::TrackingWheel horizontal_wheel(&horizontal, 2.00, -4.246);
 
 // instantiating odometery sensor object with tracking wheels and inertial sensor
-lemlib::OdomSensors odom_sensors(nullptr, // left vertical tracking wheel
+lemlib::OdomSensors odom_sensors(&left_vertical_wheel, // left vertical tracking wheel
                                  &right_vertical_wheel, // right vertical tracking wheel
                                  &horizontal_wheel, // horizontal tracking wheel
                                  nullptr,
@@ -97,3 +97,6 @@ lemlib::Chassis chassis(drivetrain, // drivetrain settings
 
 pros::Motor intake_top(1, pros::MotorGearset::blue);
 pros::Motor intake_bottom(10, pros::MotorGearset::blue);
+
+pros::adi::DigitalOut scraper(1, LOW);
+pros::adi::DigitalOut hood(2, LOW);
