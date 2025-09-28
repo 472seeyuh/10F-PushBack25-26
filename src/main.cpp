@@ -86,7 +86,16 @@ void opcontrol() {
 			intake_top.brake();
 			intake_bottom.brake();
 		}
-
+		static bool is_scraper_down = false;
+		if(controller.get_digital(DIGITAL_L1)) {
+			is_scraper_down=!is_scraper_down;
+			scraper.set_value(is_scraper_down);
+		}
+		static bool is_hood_down=false;
+		if(controller.get_digital(DIGITAL_A)) {
+			is_hood_down=!is_hood_down;
+			hood.set_value(is_hood_down);
+		}
 		pros::delay(20);
 	}
 }
