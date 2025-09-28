@@ -4,6 +4,7 @@
 #include "pros/misc.h"
 #include "pros/misc.hpp"
 #include "autonomous.h"
+#include "autos.hpp"
 
 void initialize() {
 	pros::lcd::initialize();
@@ -28,7 +29,7 @@ void disabled() {}
 void competition_initialize() {}
 
 void autonomous() {
-	right_awp();
+	blue_right();
 	// chassis.setPose(0, 0, imu.get_heading());
 	// chassis.turnToHeading(90, 100000);
 	// chassis.waitUntilDone();

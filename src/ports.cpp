@@ -43,27 +43,27 @@ lemlib::OdomSensors odom_sensors(&left_vertical_wheel, // left vertical tracking
 
 // these two PID objects are temporary, will tune later
 // lateral PID controller
-lemlib::ControllerSettings lateral_controller(10, // proportional gain (kP)
+lemlib::ControllerSettings lateral_controller(11, // proportional gain (kP)
                                             0, // integral gain (kI)
-                                            45, // derivative gain (kD)
+                                            40, // derivative gain (kD)
                                             3, // anti windup
-                                            0.7, // small error range, in inches
+                                            0.5, // small error range, in inches
                                             100, // small error range timeout, in milliseconds
                                             3, // large error range, in inches
                                             500, // large error range timeout, in milliseconds
-                                            0 // maximum acceleration (slew)
+                                            100 // maximum acceleration (slew)
 );
 
 // angular motion controller
-lemlib::ControllerSettings angular_controller(3.5, // proportional gain (kP)
+lemlib::ControllerSettings angular_controller(4, // proportional gain (kP)
                                              0, // integral gain (kI)
-                                             31, // derivative gain (kD)
+                                             30, // derivative gain (kD)
                                              3, // anti windup
                                              1, // small error range, in degrees
                                              100, // small error range timeout, in milliseconds
                                              1, // large error range, in degrees
                                              500, // large error range timeout, in milliseconds
-                                             0 // maximum acceleration (slew)
+                                             50 // maximum acceleration (slew)
 );
 // lemlib::ControllerSettings lateral_controller(10, // proportional gain (kP)
 //                                               0, // integral gain (kI)
@@ -97,6 +97,7 @@ lemlib::Chassis chassis(drivetrain, // drivetrain settings
 
 pros::Motor intake_top(1, pros::MotorGearset::blue);
 pros::Motor intake_bottom(10, pros::MotorGearset::blue);
+pros::MotorGroup intake({1, 10});
 
 pros::adi::DigitalOut scraper(1, LOW);
 pros::adi::DigitalOut hood(2, LOW);
