@@ -7,53 +7,51 @@
 // #include "helpers.cpp" // IWYU pragma: keep
 
 void blue_right() {
-    chassis.setPose(66, 24, 270);
+    chassis.setPose(45.5, 8, 270);
 
 	hood.set_value(false);
 	scraper.set_value(false);
 
+	intake_bottom.move(127);
+	// chassis.moveToPoint(40, 22, 600);
+	// chassis.waitUntilDone();
+	// chassis.moveToPoint(24, 22, 950, {.maxSpeed=40});
+	// chassis.waitUntilDone();
+
+	chassis.moveToPose(9, 38.5, 355, 2250, {.lead=0.45, .maxSpeed=90});
+	chassis.waitUntilDone();
+
+	scraper.set_value(true);
+	pros::delay(500);
+	chassis.moveToPoint(12, 27, 700, {.forwards=false});
+	chassis.waitUntilDone();
+
+	chassis.turnToPoint(40, 48, 400);
+	chassis.moveToPose(50, 48, 90, 1800, {.lead=0.2, .maxSpeed=67});
+	chassis.waitUntilDone();
+
+	chassis.turnToPoint(67, 48, 300);
+	chassis.waitUntilDone();
+	chassis.moveToPoint(59, 48, 800, {.maxSpeed=127});
+	intake_top.move(127);
+	chassis.waitUntilDone();
+
+	pros::delay(500);
+
+	chassis.moveToPoint(48, 48, 1000, {.forwards=false});
+	chassis.waitUntilDone();
+
+	chassis.turnToPoint(24, 48, 1250, {.maxSpeed=67});
+	intake.move(0);
+	chassis.waitUntilDone();
+
+	scraper.set_value(false);
+	chassis.moveToPoint(30, 49, 1000, {.maxSpeed=80});
+	pros::delay(500);
+	intake_bottom.move(-127);
+	chassis.waitUntilDone();
+	hood.set_value(true);
 	intake.move(127);
-	chassis.moveToPoint(37, 24, 600);
-	chassis.waitUntilDone();
-	chassis.moveToPoint(22, 24, 850, {.maxSpeed=40});
-	chassis.waitUntilDone();
-
-	chassis.turnToPoint(10, 42, 500);
-
-	chassis.moveToPoint(9, 35, 600);
-	chassis.waitUntilDone();
-	chassis.moveToPoint(10, 42, 2000, {.maxSpeed=40});
-	chassis.waitUntilDone();
-
-	// intake.move(0);
-	// chassis.moveToPoint(18, 32, 800, {.forwards=false});
-	// chassis.waitUntilDone();
-
-	// chassis.turnToPoint(54, 45, 500);
-	// chassis.waitUntilDone();
-	
-	// chassis.moveToPose(53, 48, 90, 2000, {.lead=0.7, .maxSpeed=80});
-	// chassis.waitUntilDone();
-
-	// intake.move(127);
-	// scraper.set_value(false);
-	// chassis.moveToPoint(59, 48, 1000);
-	// chassis.waitUntilDone();
-
-	// pros::delay(500);
-
-	// intake.move(0);
-	// chassis.moveToPoint(48, 48, 800, {.forwards=false});
-	// chassis.waitUntilDone();
-
-	// chassis.turnToPoint(24, 48, 1000);
-	// chassis.waitUntilDone();
-
-	// hood.set_value(false);
-	// chassis.moveToPoint(26, 48, 1000);
-	// pros::delay(500);
-	// intake.move(127);
-	// chassis.waitUntilDone();
 }
 
 void blue_left() {

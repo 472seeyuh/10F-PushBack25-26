@@ -47,7 +47,7 @@ lemlib::ControllerSettings lateral_controller(11, // proportional gain (kP)
                                             0, // integral gain (kI)
                                             40, // derivative gain (kD)
                                             3, // anti windup
-                                            0.5, // small error range, in inches
+                                            0.25, // small error range, in inches
                                             100, // small error range timeout, in milliseconds
                                             3, // large error range, in inches
                                             500, // large error range timeout, in milliseconds
