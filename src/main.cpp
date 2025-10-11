@@ -45,6 +45,8 @@ void opcontrol() {
 	bool r1_pressed = false;
 	bool r2_pressed = false;
 
+	chassis.setPose(45.5, -8, 270);
+
 	while (true) {
 		double fwd = controller.get_analog(ANALOG_LEFT_Y);
         double turn = pow(controller.get_analog(ANALOG_RIGHT_X), 3) / 10000;
