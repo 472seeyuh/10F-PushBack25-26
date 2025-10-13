@@ -5,6 +5,7 @@
 #include "pros/misc.hpp"
 #include "autonomous.h"
 #include "autos.hpp"
+#include "pros/motors.h"
 
 void initialize() {
 	pros::lcd::initialize();
@@ -28,18 +29,14 @@ void disabled() {}
 
 void competition_initialize() {}
 
-void autonomous() {
+void autonomous() { 
 	blue_right();
-	// chassis.setPose(0, 0, imu.get_heading());
-	// chassis.turnToHeading(90, 100000);
-	// chassis.waitUntilDone();
-	
 }
 
 void opcontrol() {
 	pros::Controller controller(pros::E_CONTROLLER_MASTER);
-	left_motors.set_brake_mode(pros::E_MOTOR_BRAKE_COAST);
-	right_motors.set_brake_mode(pros::E_MOTOR_BRAKE_COAST);
+	left_motors.set_brake_mode(pros::E_MOTOR_BRAKE_BRAKE);
+	right_motors.set_brake_mode(pros::E_MOTOR_BRAKE_BRAKE);
 
 	double deadzone = 7.5; // deadzone for joystick input
 	bool r1_pressed = false;

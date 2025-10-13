@@ -8,6 +8,7 @@
 
 void blue_right() {
 	//hello
+	int startTime=pros::millis();
     chassis.setPose(45.5, 8, 270);
 
 	hood.set_value(false);
@@ -15,26 +16,25 @@ void blue_right() {
 
 	intake_bottom.move(127);
 	hood.set_value(true);
-	chassis.moveToPose(9, 40, 355, 2500, {.lead=0.45, .maxSpeed=67});
+	chassis.moveToPose(8.5, 40, 355, 2500, {.lead=0.45, .maxSpeed=67});
 	chassis.waitUntilDone(); // first turn  picks up 3 balls
 
 	scraper.set_value(true);
 	pros::delay(500);
 	chassis.moveToPoint(14, 27, 700, {.forwards=false});
 	chassis.waitUntilDone(); // intakes 2 more balls under the long goal and moves backward before turning to the match loading thing
-
+	hood.set_value(false);
+	intake_top.move(127);
 	chassis.turnToPoint(43, 45, 400);
 	chassis.moveToPose(50, 47, 90, 1800, {.lead=0.3, .maxSpeed=70});
 	chassis.waitUntilDone();
-	hood.set_value(false);
 	
 	chassis.turnToPoint(67, 47, 300);
 	chassis.waitUntilDone();
 	chassis.moveToPoint(60, 46, 800, {.maxSpeed=127});
-	intake_top.move(127);
 	chassis.waitUntilDone();
 
-	pros::delay(650); //matchloading thingy
+	pros::delay(500); //matchloading thingy
 
 	chassis.moveToPoint(48, 47, 1000, {.forwards=false});// moving backwards
 	chassis.waitUntilDone();
@@ -44,13 +44,13 @@ void blue_right() {
 	chassis.waitUntilDone();
 
 
-	chassis.moveToPoint(30, 47, 1000, {.maxSpeed=80});
+	chassis.moveToPoint(30, 48, 1000, {.maxSpeed=80});
 	pros::delay(500);
-	intake_bottom.move(-127);
 	chassis.waitUntilDone();
 	chassis.turnToHeading(270, 300);
+	intake.move(-127);
 	hood.set_value(true);
-	intake.move(127);
+	intake.move(127); 
 	// pros::delay(2000);
 	// chassis.moveToPoint(25, 47, 500);
 	// hood.set_value(false);
