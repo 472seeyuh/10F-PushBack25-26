@@ -30,23 +30,22 @@ void disabled() {}
 void competition_initialize() {}
 
 void autonomous() { 
-	blue_left();
+	blue_solo_awp();
 }
 
 void opcontrol() {
 	pros::Controller controller(pros::E_CONTROLLER_MASTER);
-	left_motors.set_brake_mode(pros::E_MOTOR_BRAKE_BRAKE);
-	right_motors.set_brake_mode(pros::E_MOTOR_BRAKE_BRAKE);
+	left_motors.set_brake_mode(pros::E_MOTOR_BRAKE_COAST);
+	right_motors.set_brake_mode(pros::E_MOTOR_BRAKE_COAST);
 
 	double deadzone = 7.5; // deadzone for joystick input
 	bool r1_pressed = false;
 	bool r2_pressed = false;
 
-	chassis.setPose(45.5, -8, 270);
-
 	while (true) {
 		double fwd = controller.get_analog(ANALOG_LEFT_Y);
-        double turn = pow(controller.get_analog(ANALOG_RIGHT_X), 3) / 10000;
+        // double turn = pow(controller.get_analog(ANALOG_RIGHT_X), 3) / 10000;
+		double turn = controller.get_analog(ANALOG_RIGHT_X);
         if (fabs(fwd) > deadzone || fabs(turn) > deadzone) {
 			left_motors.move(fwd + turn);
 			right_motors.move(fwd - turn);

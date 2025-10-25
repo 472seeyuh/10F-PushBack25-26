@@ -1,9 +1,11 @@
 #include "main.h"
 #include "lemlib/api.hpp" // IWYU pragma: keep
 #include "ports.h"
-#include "autos.hpp"
 #include "pros/misc.h"
 #include "pros/misc.hpp"
+#include "autonomous.h"
+#include "autos.hpp"
+#include "pros/motors.h"
 // #include "helpers.cpp" // IWYU pragma: keep
 
 void blue_right() {
@@ -140,50 +142,6 @@ void red_right() {
 	intake.move(127); 
 }
 
-void red_right() {
-	chassis.setPose(45.5, -8, 270);
-
-	hood.set_value(false);
-	scraper.set_value(false);
-
-	intake_bottom.move(127);
-
-	chassis.moveToPose(9.5, -38.5, 185, 2250, {.lead=0.45, .maxSpeed=90});
-	chassis.waitUntilDone();
-
-	scraper.set_value(true);
-	pros::delay(500);
-	chassis.moveToPoint(12, -27, 700, {.forwards=false});
-	chassis.waitUntilDone();
-
-	chassis.turnToPoint(40, -48, 400);
-	chassis.moveToPose(50, -48, 90, 1800, {.lead=0.2, .maxSpeed=67});
-	chassis.waitUntilDone();
-
-	chassis.turnToPoint(67, -48, 300);
-	chassis.waitUntilDone();
-	chassis.moveToPoint(57, -48, 800, {.maxSpeed=127});
-	intake_top.move(127);
-	chassis.waitUntilDone();
-
-	pros::delay(500);
-
-	chassis.moveToPoint(48, -48, 1000, {.forwards=false});
-	chassis.waitUntilDone();
-
-	chassis.turnToPoint(24, -48, 1250, {.maxSpeed=67});
-	intake.move(0);
-	chassis.waitUntilDone();
-
-	scraper.set_value(false);
-	chassis.moveToPoint(30, -49, 1000, {.maxSpeed=80});
-	pros::delay(500);
-	intake_bottom.move(-127);
-	chassis.waitUntilDone();
-	hood.set_value(true);
-	intake.move(127);
-}
-
 void red_left() {
 	int startTime=pros::millis();
     chassis.setPose(45.5, 8, 270);
@@ -231,8 +189,66 @@ void red_left() {
 }
 
 void blue_solo_awp() {
+	chassis.setPose(47.5, 17.5, 0);
+
+	hood.set_value(false);
+	scraper.set_value(false);
+
+	chassis.moveToPoint(47.5, 45, 900);
+	chassis.waitUntilDone();
+	chassis.turnToPoint(67, 47, 600);
+	chassis.waitUntilDone();
+
+	scraper.set_value(true);
+	intake_bottom.move(127);
+
+	chassis.moveToPoint(58, 47, 800);
+	chassis.waitUntilDone();
+
+	pros::delay(500);
+
+	intake_top.move(127);
+	chassis.moveToPoint(47.5, 47, 600, {.forwards=false});
+	chassis.waitUntilDone();
+	scraper.set_value(false);
+	intake_top.move(0);
+	chassis.turnToPoint(25, 47, 1250, {.maxSpeed=67});
+	chassis.waitUntilDone();
+
+	chassis.moveToPoint(33.5, 47.5, 750);
+	chassis.waitUntilDone();
+	intake.move(0);
+	chassis.turnToHeading(275, 300);
+	intake.move(-127);
+	chassis.waitUntilDone();
+
+	hood.set_value(true);
+	intake.move(127);
+
+	pros::delay(1000);
+
+	chassis.moveToPoint(45, 47, 500, {.forwards=false});
+	chassis.waitUntilDone();
+	intake.move(0);
+	chassis.turnToHeading(220, 400);
+	chassis.waitUntilDone();
+	intake_bottom.move(127);
+	chassis.moveToPose(13, 15, 230, 2000, {.maxSpeed=67});
+	chassis.waitUntilDone();
+	intake_bottom.move(-127);
+
 }
 
 void red_solo_awp() {
 
+}
+
+void tester() {
+	chassis.setPose(0, 0, 0);
+
+	// left_motors.set_brake_mode(pros::E_MOTOR_BRAKE_COAST);
+	// right_motors.set_brake_mode(pros::E_MOTOR_BRAKE_COAST);
+
+	chassis.moveToPoint(0, 24, 10000);
+	chassis.waitUntilDone();
 }

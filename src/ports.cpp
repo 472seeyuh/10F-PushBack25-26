@@ -7,7 +7,7 @@
 
 // drivetrain motors
 pros::MotorGroup left_motors({-11, -12, -13}, pros::MotorGearset::blue);
-pros::MotorGroup right_motors({17, 19, 20}, pros::MotorGearset::blue);
+pros::MotorGroup right_motors({18, 19, 20}, pros::MotorGearset::blue);
 
 // instantiating drivetrain object with previous motors and other measurements
 lemlib::Drivetrain drivetrain(&left_motors, // left motors
@@ -43,9 +43,9 @@ lemlib::OdomSensors odom_sensors(&left_vertical_wheel, // left vertical tracking
 
 // these two PID objects are temporary, will tune later
 // lateral PID controller
-lemlib::ControllerSettings lateral_controller(11, // proportional gain (kP)
+lemlib::ControllerSettings lateral_controller(9.5, // proportional gain (kP)
                                             0, // integral gain (kI)
-                                            40, // derivative gain (kD)
+                                            60, // derivative gain (kD)
                                             3, // anti windup
                                             0.25, // small error range, in inches
                                             100, // small error range timeout, in milliseconds
