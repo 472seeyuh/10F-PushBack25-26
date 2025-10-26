@@ -198,12 +198,12 @@ void blue_solo_awp() {
 	chassis.waitUntilDone();
 	hood.set_value(true);
 	scraper.set_value(true);
-	chassis.turnToPoint(67, 47.5, 650);
+	chassis.turnToPoint(67, 46, 650);
 	chassis.waitUntilDone();
 	
 	intake_bottom.move(127);
 
-	chassis.moveToPoint(59, 47.5, 800);
+	chassis.moveToPoint(61, 46, 800);
 	chassis.waitUntilDone(); // till the matchloading thing
 
 	pros::delay(240);
@@ -217,7 +217,7 @@ void blue_solo_awp() {
 	chassis.turnToPoint(25, 47, 1250, {.maxSpeed=67});
 	chassis.waitUntilDone();
 
-	chassis.moveToPoint(33.5, 47, 750);
+	chassis.moveToPoint(31, 46.9, 750);
 	chassis.waitUntilDone();
 	intake.move(0);
 	chassis.turnToHeading(275, 300);
@@ -231,22 +231,27 @@ void blue_solo_awp() {
 	chassis.moveToPoint(45, 47.5, 500, {.forwards=false});
 	chassis.waitUntilDone();
 	intake.move(0);
-	chassis.turnToHeading(220, 400);
+	intake_bottom.move(127);
+	chassis.moveToPose(7.7, 11.6, 223, 2500, {.lead=0.6, .maxSpeed=67});
+	/*intake.move(0);
+	//chassis.turnToHeading(220, 400);
 	chassis.waitUntilDone();
 	intake_bottom.move(127);
-	chassis.moveToPose(12.5, 13, 230, 1800, {.maxSpeed=80});
+	
+	chassis.turnToPoint(9.9, 15.6, 1800, {.maxSpeed=80});
+	chassis.waitUntilDone();
+	chassis.turnToHeading(220, 400);
 	chassis.waitUntilDone();
 	intake_bottom.move(-127);
 	pros::delay(1100);
 	intake.move(0);
-
-	chassis.moveToPose(42, -42, 0, 1500, {.forwards=false, .maxSpeed=127});
+/*	chassis.moveToPose(42, -42, 0, 1500, {.forwards=false, .maxSpeed=127});
 	chassis.waitUntilDone();
 	chassis.turnToPoint(0, 0, 400);
 	chassis.waitUntilDone();
 	intake.move(127);
 	chassis.moveToPoint(14, -12.5, 1500, {.maxSpeed=100});
-	chassis.waitUntilDone();
+	chassis.waitUntilDone();*/
 }
 
 void red_solo_awp() {
