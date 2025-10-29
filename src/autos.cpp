@@ -194,28 +194,143 @@ void blue_solo_awp() {
 	hood.set_value(false);
 	scraper.set_value(false);
 
-	chassis.moveToPoint(46, 44.5, 1100);
+	chassis.moveToPoint(46, 44.5, 1100, {.maxSpeed=120});
 	chassis.waitUntilDone();
 	hood.set_value(true);
 	scraper.set_value(true);
-	chassis.turnToPoint(67, 45.75, 650);
+	intake_bottom.move(127);
+	chassis.turnToPoint(55, 45.75, 650, {.maxSpeed=80});
 	chassis.waitUntilDone();
 	
-	intake_bottom.move(127);
+	
 
-	chassis.moveToPoint(59, 46, 800);
+	chassis.moveToPose(57, 45.75,90,1500, {.maxSpeed=50});
+
+	
 	chassis.waitUntilDone(); // till the matchloading thing
 
-	pros::delay(500);
+	//pros::delay(2000);
 
-	chassis.moveToPoint(47.5, 46.25, 600, {.forwards=false}); // backs out
+	chassis.moveToPoint(47.5, 46.25, 600, {.forwards=false,.maxSpeed=100}); // backs out
 	chassis.waitUntilDone();
 	scraper.set_value(false);
+	intake_top.move(0);
+	chassis.turnToPoint(25, 46.75, 1100, {.maxSpeed=75});
+	chassis.waitUntilDone();
+	//intake_top.move(127);
+	chassis.moveToPose(30, 48.75,-90,750);
+	chassis.waitUntilDone();
+	intake.move(127);
+	pros::delay(1050);
+	intake.move(0);
+	chassis.setPose(30,48.75,-90);
+	// starts to move backwards to get to the second goal
+	chassis.moveToPoint(45, 47.5, 500, {.forwards=false, .maxSpeed=67});
+	chassis.waitUntilDone();
+	intake_bottom.move(127);
+	chassis.moveToPose(9, 15, -131, 1600, {.lead=0.6, .maxSpeed=60});// to the second goal
+	chassis.waitUntilDone();
+	intake_bottom.move(-127);
+	pros::delay(500);
+// go Point A
+	chassis.moveToPoint(25, 13, 300, {.forwards=false, .maxSpeed=67});
+	chassis.waitUntilDone();
+	intake.move(0);
+	
+	// point b
+	
+	chassis.moveToPose(43, -43, -20, 1800, {.forwards=false, .lead=0.65, .maxSpeed=70});
+	chassis.waitUntilDone();
+	
+	chassis.setPose(43,-43,-20);
+	intake_bottom.move(127);
+
+	
+	chassis.moveToPose(25,-39.2,-47,1800, {.maxSpeed=80});
+	chassis.waitUntilDone();
+	chassis.turnToHeading(130,800);
+	
+	chassis.moveToPoint(13,-29.2,1800,{.forwards=false,.maxSpeed=127});
+	chassis.waitUntilDone();
+	intake_bottom.move(127);
+	intake_top.move(-127);
+
+}
+
+void red_solo_awp() {
+chassis.setPose(-46.5, -7, 180);
+
+	hood.set_value(false);
+	scraper.set_value(false);
+
+	chassis.moveToPoint(-46, -44.5, 1100, {.maxSpeed=100});
+	chassis.waitUntilDone();
+	hood.set_value(true);
+	scraper.set_value(true);
+	intake_bottom.move(127);
+	chassis.turnToPoint(-55, -45.75, 650, {.maxSpeed=80});
+	chassis.waitUntilDone();
+	
+	
+
+	chassis.moveToPose(-57, -45.75,270,1500, {.maxSpeed=50});
+
+	
+	chassis.waitUntilDone(); // till the matchloading thing
+
+	//pros::delay(2000);
+
+	chassis.moveToPoint(-47.5, -46.25, 600, {.forwards=false,.maxSpeed=100}); // backs out
+	chassis.waitUntilDone();
+	scraper.set_value(false);
+	intake_top.move(0);
+	chassis.turnToPoint(-25, -46.75, 1100, {.maxSpeed=75});
+	chassis.waitUntilDone();
+	//intake_top.move(127);
+	chassis.moveToPose(-30, -48.75,90,750);
+	chassis.waitUntilDone();
+	intake.move(127);
+	pros::delay(1050);
+	intake.move(0);
+	chassis.setPose(-30,-48.75,90);
+	// starts to move backwards to get to the second goal
+	chassis.moveToPoint(-45, -47.5, 500, {.forwards=false, .maxSpeed=67});
+	chassis.waitUntilDone();
+	intake_bottom.move(127);
+	chassis.moveToPose(-9, -15, 49, 1600, {.lead=0.6, .maxSpeed=60});// to the second goal
+	chassis.waitUntilDone();
+	intake_bottom.move(-127);
+	pros::delay(1000);
+// go Point A
+	chassis.moveToPoint(-25, -13, 300, {.forwards=false, .maxSpeed=67});
+	chassis.waitUntilDone();
+	intake.move(0);
+	
+	// point b
+	
+	chassis.moveToPose(-43, 43, 160, 1800, {.forwards=false, .lead=0.65, .maxSpeed=70});
+	chassis.waitUntilDone();
+	
+	chassis.setPose(-43,43,160);
+	intake_bottom.move(127);
+
+	
+	chassis.moveToPose(-25,39.2,133,1800, {.maxSpeed=115});
+	chassis.waitUntilDone();
+	chassis.turnToHeading(310,800);
+	
+	chassis.moveToPoint(-14,30.2,1800,{.forwards=false,.maxSpeed=75});
+	chassis.waitUntilDone();
+	intake_bottom.move(127);
+	intake_top.move(-127);
+	
+
+ 	/*
 	intake_top.move(0);
 	chassis.turnToPoint(25, 46.75, 1100, {.maxSpeed=67});
 	chassis.waitUntilDone();
 
-	chassis.moveToPoint(30, 46.75, 750);
+	chassis.moveToPose(30, 48.75,-90,750);
 	chassis.waitUntilDone();
 	// intake.move(0);
 	// chassis.turnToHeading(275, 300);
@@ -230,26 +345,34 @@ void blue_solo_awp() {
 	chassis.moveToPoint(45, 47.5, 500, {.forwards=false});
 	chassis.waitUntilDone();
 	intake_bottom.move(127);
-	chassis.moveToPose(12.5, 12.5, 225, 1600, {.lead=0.6, .maxSpeed=80});
+	chassis.moveToPose(13, 13, -136, 1600, {.lead=0.6, .maxSpeed=67});// to the second goal
 	chassis.waitUntilDone();
-	
+	/*2ND GOAL
 	intake_bottom.move(-127);
 	pros::delay(1000);
 
-	chassis.moveToPoint(18, 13, 300, {.forwards=false});
+	chassis.moveToPoint(25, 13, 300, {.forwards=false});
 	chassis.waitUntilDone();
 	intake.move(0);
 	chassis.moveToPose(43, -43, 340, 1800, {.forwards=false, .lead=0.65, .maxSpeed=127});
 	chassis.waitUntilDone();
-	chassis.turnToPoint(0, 0, 400);
+	//chassis.turnToPoint(0, 0, 400);
 	chassis.waitUntilDone();
+	//chassis.turnToHeading(132,400);
+	hood.set_value(false);
 	intake.move(127);
-	chassis.moveToPoint(12.5, -12.5, 1500, {.maxSpeed=100});
+	chassis.moveToPoint(16, -18.6, 1500, { .maxSpeed=100});
 	chassis.waitUntilDone();
-}
-
-void red_solo_awp() {
-
+	//chassis.turnToHeading(133,400);
+	//chassis.waitUntilDone();
+	chassis.moveToPose(12.4,-8.8,133,1800, {.forwards=false});
+	intake_top.move(-127);
+	intake_bottom.move(127);
+	/*chassis.waitUntilDone();
+	chassis.turnToHeading(136,400);
+	chassis.waitUntilDone();
+	chassis.moveToPoint(4.0,-6.8,1800
+	intake_bottom.move(127);*/
 }
 
 void tester() {
