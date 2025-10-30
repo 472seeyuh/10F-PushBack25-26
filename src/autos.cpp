@@ -375,38 +375,57 @@ chassis.setPose(-46.5, -7, 180);
 }
 
 void skills_auto() {
-	chassis.setPose(45.5, 8, 270);
+    chassis.setPose(45.5, 7.5, 270);
 
-	chassis.moveToPose(24, 24, 0, 1500, {.maxSpeed=67});
+	intake.move(127);
+	chassis.moveToPose(25, 24, 0, 2000, {.maxSpeed=67});
+	pros::delay(1450);
+	scraper.set_value(true);
 	chassis.waitUntilDone();
-	chassis.moveToPose(59, 47.5, 90, 2000, {.maxSpeed=80});
+	chassis.turnToHeading(90, 200);
 	chassis.waitUntilDone();
+	chassis.moveToPose(50, 46, 90, 1500, {.lead=0.3, .maxSpeed=80});
+	chassis.waitUntilDone();
+	intake_top.move(0);
+	intake_bottom.move(127);
+	chassis.moveToPoint(58, 46, 750, {.maxSpeed=127});
+	chassis.waitUntilDone(); // till the matchloading thing
+
+	pros::delay(750);
+
 	chassis.moveToPoint(45, 47.5, 800, {.forwards=false});
 	chassis.waitUntilDone();
 	chassis.turnToPoint(30, 47.5, 1000, {.maxSpeed=80});
+	scraper.set_value(false);
 	chassis.waitUntilDone();
 	chassis.moveToPoint(30, 47.5, 800);
 	chassis.waitUntilDone();
+	hood.set_value(true);
+	intake.move(127);
+	pros::delay(2000);
+	intake.move(0);
+	chassis.setPose(31.5, 47.5, imu.get_heading());
 	chassis.moveToPoint(45, 47.5, 800, {.forwards=false});
 	chassis.waitUntilDone();
-	chassis.moveToPose(24, -24, 180, 2500);
-	chassis.waitUntilDone();
-	chassis.moveToPose(59, -47.5, 90, 2000);
-	chassis.waitUntilDone();
+	// chassis.waitUntilDone();
+	// chassis.moveToPose(24, -24, 180, 2500);
+	// chassis.waitUntilDone();
+	// chassis.moveToPose(59, -47.5, 90, 2000);
+	// chassis.waitUntilDone();
 
-	chassis.moveToPoint(45, -47.5, 800, {.forwards=false});
-	chassis.waitUntilDone();
-	chassis.turnToPoint(30, -47.5, 1000, {.maxSpeed=80});
-	chassis.waitUntilDone();
-	chassis.moveToPoint(30, -47.5, 800);
-	chassis.waitUntilDone();
-	chassis.moveToPoint(45, -47.5, 800, {.forwards=false});
-	chassis.waitUntilDone();
-	chassis.turnToHeading(0, 500);
-	chassis.waitUntilDone();
+	// chassis.moveToPoint(45, -47.5, 800, {.forwards=false});
+	// chassis.waitUntilDone();
+	// chassis.turnToPoint(30, -47.5, 1000, {.maxSpeed=80});
+	// chassis.waitUntilDone();
+	// chassis.moveToPoint(30, -47.5, 800);
+	// chassis.waitUntilDone();
+	// chassis.moveToPoint(45, -47.5, 800, {.forwards=false});
+	// chassis.waitUntilDone();
+	// chassis.turnToHeading(0, 500);
+	// chassis.waitUntilDone();
 
-	chassis.moveToPose(-59, -47.5, 270, 3000, {.lead=0.4});
-	chassis.waitUntilDone();
+	// chassis.moveToPose(-59, -47.5, 270, 3000, {.lead=0.4});
+	// chassis.waitUntilDone();
 
 }
 
