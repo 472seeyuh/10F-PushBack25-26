@@ -32,10 +32,10 @@ void blue_right() {
 	
 	chassis.turnToPoint(67, 47, 300);
 	chassis.waitUntilDone();
-	chassis.moveToPoint(60, 46, 800, {.maxSpeed=127});
+	chassis.moveToPoint(59, 46, 1000, {.maxSpeed=127});
 	chassis.waitUntilDone();
 
-	pros::delay(500); //matchloading thingy
+	pros::delay(800); //matchloading thingy
 
 	chassis.moveToPoint(48, 47, 1000, {.forwards=false});// moving backwards
 	chassis.waitUntilDone();
@@ -45,10 +45,11 @@ void blue_right() {
 	chassis.waitUntilDone();
 
 
-	chassis.moveToPoint(30, 48, 1000, {.maxSpeed=80});
+	chassis.moveToPose(31, 49, 270,1000, {.maxSpeed=127});
 	pros::delay(500);
 	chassis.waitUntilDone();
-	chassis.turnToHeading(270, 300);
+//	chassis.turnToHeading(270, 300);
+	pros::delay(500);
 	intake.move(-127);
 	hood.set_value(true);
 	intake.move(127); 
@@ -90,7 +91,7 @@ void blue_left() {
 	intake.move(0);
 	chassis.waitUntilDone();
 
-	chassis.moveToPoint(34, -48.5, 1000, {.maxSpeed=80});
+	chassis.moveToPose(34, -48,270, 1000, {.maxSpeed=80});
 	pros::delay(700);
 	intake.move(-127);
 	chassis.waitUntilDone();
@@ -204,10 +205,10 @@ void blue_solo_awp() {
 	chassis.turnToPoint(55, 47, 650, {.maxSpeed=80});
 	chassis.waitUntilDone();
 	
-	chassis.moveToPoint(58, 47, 750, {.maxSpeed=127});
+	chassis.moveToPoint(57, 47, 2100, {.maxSpeed=127});
 	chassis.waitUntilDone(); // till the matchloading thing
 
-	pros::delay(650);
+	pros::delay(850);
 
 	chassis.moveToPoint(47.5, 46.25, 600, {.forwards=false,.maxSpeed=100}); // backs out
 	chassis.waitUntilDone();
@@ -221,7 +222,7 @@ void blue_solo_awp() {
 	chassis.waitUntilDone();
 	chassis.setPose(31.5, 47.5, imu.get_heading());
 
-	pros::delay(550);
+	pros::delay(750);
 	intake.move(0);
 	// chassis.setPose(30, 48.75, -90);
 	// starts to move backwards to get to the second goal
@@ -231,7 +232,7 @@ void blue_solo_awp() {
 	chassis.moveToPose(9.5, 13.5, 225, 1700, {.lead=0.6, .maxSpeed=80});// to the second goal
 	chassis.waitUntilDone();
 	intake_bottom.move(-127);
-	pros::delay(500);
+	pros::delay(700);
 // go Point A
 	chassis.moveToPoint(25, 13, 300, {.forwards=false, .maxSpeed=127});
 	chassis.waitUntilDone();
