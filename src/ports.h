@@ -42,3 +42,5 @@ extern pros::MotorGroup intake;
 
 extern pros::adi::DigitalOut scraper;
 extern pros::adi::DigitalOut hood;
+extern pros::adi::DigitalOut descoreRight;
+extern pros::adi::DigitalOut descoreLeft;

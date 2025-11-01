@@ -30,7 +30,7 @@ void disabled() {}
 void competition_initialize() {}
 
 void autonomous() { 
-	blue_left();
+	skills_auto();
 }
 
 void opcontrol() {
@@ -93,6 +93,16 @@ void opcontrol() {
 		if(controller.get_digital_new_press(DIGITAL_A)) {
 			is_hood_down = !is_hood_down;
 			hood.set_value(is_hood_down);
+		}
+		static bool is_descore_right_closed=false;
+		if(controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_RIGHT)) {
+			is_descore_right_closed = !is_descore_right_closed;
+			descoreRight.set_value(is_descore_right_closed);
+		}
+		static bool is_descore_left_closed=false;
+		if(controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_LEFT)) {
+			is_descore_left_closed = !is_descore_left_closed;
+			descoreLeft.set_value(is_descore_left_closed);
 		}
 		pros::delay(20);
 	}

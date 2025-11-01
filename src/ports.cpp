@@ -101,3 +101,5 @@ pros::MotorGroup intake({1, 10});
 
 pros::adi::DigitalOut scraper(1, LOW);
 pros::adi::DigitalOut hood(2, LOW);
+pros::adi::DigitalOut descoreRight(3,LOW);
+pros::adi::DigitalOut descoreLeft(4,LOW);
