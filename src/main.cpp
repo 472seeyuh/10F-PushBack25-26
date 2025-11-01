@@ -30,7 +30,7 @@ void disabled() {}
 void competition_initialize() {}
 
 void autonomous() { 
-	skills_auto();
+	blue_right();
 }
 
 void opcontrol() {
