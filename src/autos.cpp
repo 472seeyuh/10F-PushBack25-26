@@ -36,12 +36,12 @@ void blue_right() {
 	chassis.turnToPoint(67, 47, 300);
 	chassis.waitUntilDone();
 	intake_bottom.move(127);
-	chassis.moveToPoint(60, 46, 2250, {.maxSpeed=100});
+	chassis.moveToPoint(60, 46, 2350, {.maxSpeed=100});
 	chassis.waitUntilDone();
 
 	// pros::delay(800); //matchloading thingy
 
-	chassis.moveToPoint(62, 47, 200);
+	chassis.moveToPoint(61, 47, 200);
 	chassis.waitUntilDone();
 	chassis.moveToPoint(48, 47, 1000, {.forwards=false});// moving backwards
 
