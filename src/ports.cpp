@@ -55,9 +55,9 @@ lemlib::ControllerSettings lateral_controller(9.5, // proportional gain (kP)
 );
 
 // angular motion controller
-lemlib::ControllerSettings angular_controller(3.975, // proportional gain (kP)
+lemlib::ControllerSettings angular_controller(4.989, // proportional gain (kP)
                                              0, // integral gain (kI)
-                                             34.5, // derivative gain (kD)
+                                             34.55, // derivative gain (kD)
                                              3, // anti windup
                                              1, // small error range, in degrees
                                              100, // small error range timeout, in milliseconds
