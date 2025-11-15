@@ -485,7 +485,7 @@ void new_solo_awp() {
 	hood.set_value(false);
 	scraper.set_value(false);
 
-	chassis.moveToPoint(20, -5, 900, {.forwards=false});
+	chassis.moveToPoint(18, -5, 900, {.forwards=false});
 	chassis.waitUntilDone();
 	intake_top.move(-127);
 	intake_bottom.move(127);
@@ -512,13 +512,14 @@ void new_solo_awp() {
 	chassis.waitUntilDone();
 	intake_bottom.move(100);
 	intake_top.move(-100);
-	pros::delay(1250);
+	pros::delay(800);
 
 
-	chassis.moveToPose(47.5, 47.5, 90, 2000, {.lead=0.3, .maxSpeed=100});
+	intake.move(0);
+	chassis.moveToPose(47.5, 47.5, 90, 2000, {.lead=0.35, .maxSpeed=100});
 	chassis.waitUntilDone();
 	
-	chassis.moveToPoint(64, 47.5, 1900, {.maxSpeed=95});
+	chassis.moveToPoint(63, 47.5, 1800, {.maxSpeed=85});
 	intake.move(127);
 	chassis.waitUntilDone();
 	chassis.moveToPoint(66, 47.5, 150);
@@ -529,7 +530,7 @@ void new_solo_awp() {
 	scraper.set_value(false);
 	chassis.waitUntilDone();
 
-	chassis.moveToPoint(31, 47.5, 800);
+	chassis.moveToPoint(32, 47.5, 800, {.maxSpeed=110});
 	pros::delay(600);
 	hood.set_value(true);
 	chassis.waitUntilDone();
@@ -546,13 +547,16 @@ void tester() {
 }
 
 void anti_jam() {
+	bool can_move = true;
 	while (true) {
 		double velocity = abs(intake.get_actual_velocity());
-		if (velocity <= 20) {
+		if (can_move && velocity <= 20) {
 			intake.move(-127);
 			pros::delay(150);
 			intake.move(127);
+			can_move = false;
 		}
+		if (velocity > 80) can_move = true;
 		pros::delay(20);
 	}
 }

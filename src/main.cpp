@@ -35,6 +35,7 @@ void autonomous() {
 
 void opcontrol() {
 	pros::Controller controller(pros::E_CONTROLLER_MASTER);
+
 	left_motors.set_brake_mode(pros::E_MOTOR_BRAKE_COAST);
 	right_motors.set_brake_mode(pros::E_MOTOR_BRAKE_COAST);
 
