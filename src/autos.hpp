@@ -11,4 +11,5 @@ void red_left();
 void blue_solo_awp();
 void red_solo_awp();
 void skills_auto();
+void new_solo_awp();
 void tester();
