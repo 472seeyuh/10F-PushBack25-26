@@ -11,9 +11,9 @@ public:
     std::vector<State> states;
     SplinePath path;
     Constraints constraints;
-    double resolution, duration;
+    double duration;
 
-    Trajectory(const SplinePath& path, const Constraints& constraints, double resolution = 10) : path(path), constraints(constraints), resolution(resolution) {
+    Trajectory(const SplinePath& path, const Constraints& constraints, double resolution = 10) : path(path), constraints(constraints) {
         std::vector<double> tValues = path.getUniformTValues(static_cast<int>(resolution * path.length));
         double ds = path.length / (tValues.size() - 1);
 
@@ -35,7 +35,7 @@ public:
             velocity = std::min(constraints.maxVelocity / (1 + (constraints.trackWidth / 2.0) * std::abs(curvature)), std::sqrt(velocity * velocity + 2 * maxAcceleration * ds));
             if (std::abs(curvature) > 1e-6) {
                 // velocity = std::min(std::min(std::sqrt(constraints.frictionCoefficient * 9.80665 / std::abs(curvature)), std::sqrt(constraints.maxCentripetalAcceleration / std::abs(curvature))), velocity);
-                double radius = 1.0 / curvature;
+                double radius = std::fabs(1.0 / curvature);
                 velocity = std::min(std::sqrt(radius * constraints.frictionCoefficient * 386.0888), velocity);
             }
             forwardPass.emplace_back(velocity, distance, t, curvature);
@@ -55,7 +55,7 @@ public:
             velocity = std::min(constraints.maxVelocity / (1 + (constraints.trackWidth / 2.0) * std::abs(state.curvature)), std::sqrt(velocity * velocity + 2 * maxAcceleration * ds));
             if (std::abs(state.curvature) > 1e-6) {
                 // velocity = std::min(std::min(std::sqrt(constraints.frictionCoefficient * 9.80665 / std::abs(state.curvature)), std::sqrt(constraints.maxCentripetalAcceleration / std::abs(state.curvature))), velocity);
-                double radius = 1.0 / state.curvature;
+                double radius = std::fabs(1.0 / state.curvature);
                 velocity = std::min(std::sqrt(radius * constraints.frictionCoefficient * 386.0888), velocity);
             }
            
