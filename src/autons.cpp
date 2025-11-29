@@ -115,7 +115,7 @@ void ramsete(const Trajectory& trajectory, bool forwards = true) {
 }
 
 void blue_left() {
-    chassis.setPose(53, 64, 180); // compassing heading to standard angle, write converter function later
+    chassis.setPose(0, 0, 90); // compassing heading to standard angle, write converter function later
 	//test later
     ramsete(Trajectory({
         {Pose(0, 0, 0), 10},
