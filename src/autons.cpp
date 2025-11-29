@@ -116,19 +116,11 @@ void ramsete(const Trajectory& trajectory, bool forwards = true) {
 
 void blue_left() {
     chassis.setPose(53, 64, 180); // compassing heading to standard angle, write converter function later
-
+	//test later
     ramsete(Trajectory({
-        {Pose(53, 64, 270), 10},
-        {Pose(55.8, -1, 270), 10},
-        {Pose(73, 16, 90), 10}
+        {Pose(0, 0, 0), 10},
+        {Pose(10, 10, 90), 10}
     }, constraints), true);
-
-    // use like this for overriding constraints:
-    // ramsete(Trajectory({
-    //     {Pose(53, 64, 270), 10},
-    //     {Pose(55.8, -1, 270), 16}, // was -1, 20
-    //     {Pose(73, 16, 90), 30}
-    // }, constraints.override({.maxVelocity = 50})), true);
 }
 
 void blue_right() {}
