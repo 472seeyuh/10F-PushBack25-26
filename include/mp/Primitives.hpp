@@ -69,6 +69,7 @@ struct Constraints {
     double frictionCoefficient;
     double trackWidth;
 
+    // technically none of these can be overriden as 0 but like when would you ever want them to be 0
     Constraints override(const Constraints& overrides) const {
         return {
             overrides.maxVelocity ? overrides.maxVelocity : maxVelocity,
