@@ -3,8 +3,17 @@
 
 #include "mp/Includes.hpp"
 
-extern Constraints constraints;
+// extern Constraints constraints;
 
-void blueLeft();
+void blue_right();
+void blue_left();
+void red_right();
+void red_left();
+void blue_solo_awp();
+void red_solo_awp();
+void skills_auto();
+void new_solo_awp();
+void anti_jam();
+void tester();
 
 #endif

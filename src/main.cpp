@@ -28,7 +28,7 @@ void disabled() {}
 void competition_initialize() {}
 
 void autonomous() {
-	blueLeft();
+	blue_left();
 	// chassis.setPose(0, 0, imu.get_heading());
 	// chassis.turnToHeading(90, 100000);
 	// chassis.waitUntilDone();

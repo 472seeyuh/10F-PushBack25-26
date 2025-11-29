@@ -114,7 +114,7 @@ void ramsete(const Trajectory& trajectory, bool forwards = true) {
 	right_motors.brake(); 
 }
 
-void blueLeft() {
+void blue_left() {
     chassis.setPose(53, 64, 180); // compassing heading to standard angle, write converter function later
 
     ramsete(Trajectory({
@@ -130,3 +130,13 @@ void blueLeft() {
     //     {Pose(73, 16, 90), 30}
     // }, constraints.override({.maxVelocity = 50})), true);
 }
+
+void blue_right() {}
+void red_right() {}
+void red_left() {}
+void blue_solo_awp() {}
+void red_solo_awp() {}
+void skills_auto() {}
+void new_solo_awp() {}
+void anti_jam() {}
+void tester() {}
