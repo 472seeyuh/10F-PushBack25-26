@@ -8,7 +8,7 @@
 // Reminder: put into hpp file later
 
 Constraints constraints {
-	.maxVelocity = 24.375 * M_PI,
+	.maxVelocity = 24.375 * M_PI, // 450 * 2pi * r/60
 	.maxAcceleration = 75,
 	.maxDeceleration = 75,
 	.frictionCoefficient = 0.5,
