@@ -36,7 +36,6 @@ void autonomous() {
 }
 
 void opcontrol() {
-	pros::Controller controller(pros::E_CONTROLLER_MASTER);
 	left_motors.set_brake_mode(pros::E_MOTOR_BRAKE_COAST);
 	right_motors.set_brake_mode(pros::E_MOTOR_BRAKE_COAST);
 
@@ -58,55 +57,55 @@ void opcontrol() {
 		if (controller.get_digital_new_press(DIGITAL_R1)) {
 			r1_pressed = true;
 		} 
-		if (controller.get_digital_new_press(DIGITAL_R2)) {
-			r2_pressed = true;
-		}
+		// if (controller.get_digital_new_press(DIGITAL_R2)) {
+		// 	r2_pressed = true;
+		// }
 
 		if (r1_pressed) {
-			intake_top1.move(127);
-			intake_top2.move(127);
+			// intake_top.move(127);
+			// intake_middle.move(127);
 			intake_bottom.move(127);
 		} else if (r2_pressed) {
-			intake_top1.move(-127);
-			intake_top2.move(-127);
+			intake_top.move(-127);
+			intake_middle.move(-127);
 			intake_bottom.move(-127);
 		}
 		if (r1_pressed && r2_pressed) {
-			intake_top1.move(-127);
-			intake_top2.move(-127);
+			intake_top.move(-127);
+			intake_middle.move(-127);
 			intake_bottom.move(127);
 		}
 
 		if (controller.get_digital_new_release(DIGITAL_R1)) {
 			r1_pressed = false;
 		}
-		if (controller.get_digital_new_release(DIGITAL_R2)) {
-			r2_pressed = false;
-		}
+		// if (controller.get_digital_new_release(DIGITAL_R2)) {
+		// 	r2_pressed = false;
+		// }
 		if (!r1_pressed && !r2_pressed) {
-			intake_top1.brake();
-			intake_top2.brake();
+			intake_top.brake();
+			intake_middle.brake();
 			intake_bottom.brake();
 		}
 
-		if (controller.get_digital_new_press(DIGITAL_LEFT)) {
-			scraper.toggle();
-		}
-		if (controller.get_digital_new_press(DIGITAL_UP)) {
-			hood.toggle();
-		}
-		if (controller.get_digital_new_press(DIGITAL_RIGHT)) {
-			descoreRight.toggle();
-		}
-		if (controller.get_digital_new_press(DIGITAL_DOWN)) {
-			descoreLeft.toggle();
-		}
-		if (controller.get_digital_new_press(DIGITAL_X)) {
-			piston5.toggle();
-		}
-		if (controller.get_digital_new_press(DIGITAL_Y)) {
-			piston6.toggle();
-		}
+		// if (controller.get_digital_new_press(DIGITAL_LEFT)) {
+		// 	scraper.toggle();
+		// }
+		// if (controller.get_digital_new_press(DIGITAL_UP)) {
+		// 	hood.toggle();
+		// }
+		// if (controller.get_digital_new_press(DIGITAL_RIGHT)) {
+		// 	descoreRight.toggle();
+		// }
+		// if (controller.get_digital_new_press(DIGITAL_DOWN)) {
+		// 	descoreLeft.toggle();
+		// }
+		// if (controller.get_digital_new_press(DIGITAL_X)) {
+		// 	piston5.toggle();
+		// }
+		// if (controller.get_digital_new_press(DIGITAL_Y)) {
+		// 	piston6.toggle();
+		// }
 
 		pros::delay(10);
 	}

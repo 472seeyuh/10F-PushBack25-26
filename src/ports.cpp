@@ -6,8 +6,8 @@
 #include "pros/motor_group.hpp"
 
 // drivetrain motors
-pros::MotorGroup left_motors({-11, -12, -13}, pros::MotorGearset::blue);
-pros::MotorGroup right_motors({18, 19, 20}, pros::MotorGearset::blue);
+pros::MotorGroup left_motors({-10, -8, -20}, pros::MotorGearset::blue);
+pros::MotorGroup right_motors({9, 7, 19}, pros::MotorGearset::blue);
 
 // instantiating drivetrain object with previous motors and other measurements
 lemlib::Drivetrain drivetrain(&left_motors, // left motors
@@ -19,11 +19,11 @@ lemlib::Drivetrain drivetrain(&left_motors, // left motors
 );
 
 // V5 inertial sensor
-pros::Imu imu(16);
+pros::Imu imu(2);
 
 // rotational sensors for tracking wheels
-pros::Rotation vertical(14); // offset -2.857 in
-pros::Rotation horizontal(15);  // offset -4.246 in
+pros::Rotation vertical(5); // offset -2.857 in
+pros::Rotation horizontal(4);  // offset -4.246 in
 
 // instantiating tracking wheel objects with previous sensors, wheel diameters, and offsets
 // for vertical tracking wheels: negative = left, positive = right
@@ -91,11 +91,14 @@ lemlib::Chassis chassis(drivetrain, // drivetrain settings
                         angular_controller, // angular PID controller
                         odom_sensors); // odometry sensors
 
+// controller
+pros::Controller controller(pros::E_CONTROLLER_MASTER);
+
 // rest of the motors on the robot
 
-pros::Motor intake_top1(1, pros::MotorGearset::blue); // motors not wired yet
-pros::Motor intake_top2(2, pros::MotorGearset::blue); // remember to reverse properly
-pros::Motor intake_bottom(10, pros::MotorGearset::blue);
+pros::Motor intake_top(6, pros::MotorGearset::green); // 5.5w (color sort, middle/top goal scoring)
+pros::Motor intake_middle(-18, pros::MotorGearset::green); // 5.5w
+pros::Motor intake_bottom(17, pros::MotorGearset::blue); // 11w
 
 pros::adi::Pneumatics scraper('a', false);
 pros::adi::Pneumatics hood('b', false);

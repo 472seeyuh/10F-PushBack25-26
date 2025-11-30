@@ -38,9 +38,12 @@ extern lemlib::ControllerSettings angular_controller;
 // chassis object
 extern lemlib::Chassis chassis;
 
+// controller
+extern pros::Controller controller;
+
 // other motor objects
-extern pros::Motor intake_top1; // 5.5 watts
-extern pros::Motor intake_top2;
+extern pros::Motor intake_top; // 5.5 watts
+extern pros::Motor intake_middle; // 5.5 watts
 extern pros::Motor intake_bottom;
 
 // pistons
@@ -51,3 +54,8 @@ extern pros::adi::Pneumatics descoreLeft;
 extern pros::adi::Pneumatics piston5;
 extern pros::adi::Pneumatics piston6;
 
+// color sort sensor
+// extern pros::Optical optical;
+
+// double park macro sensor
+// extern pros::Distance 
