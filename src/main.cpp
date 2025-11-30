@@ -65,13 +65,18 @@ void opcontrol() {
 
 		if (r1_pressed) {
 			intake_top.move(127);
+			intake_middle.move(127);
 			intake_bottom.move(127);
 		} else if (r2_pressed) {
 			intake_top.move(-127);
+			intake_middle.move(-127);
 			intake_bottom.move(-127);
 		}
 		if (r1_pressed && r2_pressed) {
 			intake_top.move(-127);
+			// intake_middle.move(-127);
+			// pros::delay(200);
+			intake_middle.move(127);
 			intake_bottom.move(127);
 		}
 
@@ -83,6 +88,7 @@ void opcontrol() {
 		}
 		if (!r1_pressed && !r2_pressed) {
 			intake_top.brake();
+			intake_middle.brake();
 			intake_bottom.brake();
 		}
 		static bool is_scraper_down = false;
@@ -105,6 +111,6 @@ void opcontrol() {
 			is_descore_left_closed = !is_descore_left_closed;
 			descoreLeft.set_value(is_descore_left_closed);
 		}
-		pros::delay(20);
+		pros::delay(10);
 	}
 }

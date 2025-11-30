@@ -560,3 +560,15 @@ void anti_jam() {
 		pros::delay(20);
 	}
 }
+
+void color_sort_red() {
+	
+}
+
+void color_sort_blue() {
+
+}
+
+void double_park_macro() {
+	
+}

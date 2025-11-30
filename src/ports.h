@@ -37,10 +37,14 @@ extern lemlib::Chassis chassis;
 
 // other motor objects
 extern pros::Motor intake_top;
+extern pros::Motor intake_middle;
 extern pros::Motor intake_bottom;
-extern pros::MotorGroup intake;
+extern pros::v5::MotorGroup intake;
 
 extern pros::adi::DigitalOut scraper;
 extern pros::adi::DigitalOut hood;
 extern pros::adi::DigitalOut descoreRight;
 extern pros::adi::DigitalOut descoreLeft;
+
+// sensors
+// extern pros:: optical;

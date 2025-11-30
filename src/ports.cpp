@@ -6,8 +6,8 @@
 #include "pros/motor_group.hpp"
 
 // drivetrain motors
-pros::MotorGroup left_motors({-11, -12, -13}, pros::MotorGearset::blue);
-pros::MotorGroup right_motors({18, 19, 20}, pros::MotorGearset::blue);
+pros::MotorGroup left_motors({-10, -8, -20}, pros::MotorGearset::blue);
+pros::MotorGroup right_motors({9, 7, 19}, pros::MotorGearset::blue);
 
 // instantiating drivetrain object with previous motors and other measurements
 lemlib::Drivetrain drivetrain(&left_motors, // left motors
@@ -19,23 +19,27 @@ lemlib::Drivetrain drivetrain(&left_motors, // left motors
 );
 
 // V5 inertial sensor
-pros::Imu imu(16);
+pros::Imu imu(2);
 
 // rotational sensors for tracking wheels
-pros::Rotation left_vertical(14); // offset -2.857 in
-pros::Rotation right_vertical(-18); // offset 2.935 in
-pros::Rotation horizontal(-15);  // offset -4.246 in
+// pros::Rotation left_vertical(14); // offset -2.857 in
+// pros::Rotation right_vertical(-18); // offset 2.935 in
+// pros::Rotation horizontal(-15);  // offset -4.246 in
+pros::Rotation vertical(5);
+pros::Rotation horizontal(4);
 
 // instantiating tracking wheel objects with previous sensors, wheel diameters, and offsets
 // for vertical tracking wheels: negative = left, positive = right
 // for horizontal tracking wheels: negative = backwards, positive = forwards
-lemlib::TrackingWheel left_vertical_wheel(&left_vertical, 2.00, -2.857);
-lemlib::TrackingWheel right_vertical_wheel(&right_vertical, 2.00, 2.935);
-lemlib::TrackingWheel horizontal_wheel(&horizontal, 2.00, -4.246);
+// lemlib::TrackingWheel left_vertical_wheel(&left_vertical, 2.00, -2.857);
+// lemlib::TrackingWheel right_vertical_wheel(&right_vertical, 2.00, 2.935);
+// lemlib::TrackingWheel horizontal_wheel(&horizontal, 2.00, -4.246);
+lemlib::TrackingWheel vertical_wheel(&vertical, 2.75, 1);
+lemlib::TrackingWheel horizontal_wheel(&horizontal, 2.75, -4);
 
 // instantiating odometery sensor object with tracking wheels and inertial sensor
-lemlib::OdomSensors odom_sensors(&left_vertical_wheel, // left vertical tracking wheel
-                                 &right_vertical_wheel, // right vertical tracking wheel
+lemlib::OdomSensors odom_sensors(&vertical_wheel, // left vertical tracking wheel
+                                 nullptr, // right vertical tracking wheel
                                  &horizontal_wheel, // horizontal tracking wheel
                                  nullptr,
                                  &imu // inertial sensor
@@ -63,7 +67,7 @@ lemlib::ControllerSettings angular_controller(4.989, // proportional gain (kP)
                                              100, // small error range timeout, in milliseconds
                                              1, // large error range, in degrees
                                              500, // large error range timeout, in milliseconds
-                                             50z // maximum acceleration (slew)
+                                             50 // maximum acceleration (slew)
 );
 // lemlib::ControllerSettings lateral_controller(10, // proportional gain (kP)
 //                                               0, // integral gain (kI)
@@ -95,11 +99,12 @@ lemlib::Chassis chassis(drivetrain, // drivetrain settings
 
 // rest of the motors on the robot
 
-pros::Motor intake_top(1, pros::MotorGearset::blue);
-pros::Motor intake_bottom(10, pros::MotorGearset::blue);
+pros::Motor intake_top(6, pros::MotorGearset::green);
+pros::Motor intake_middle(18, pros::MotorGearset::green);
+pros::Motor intake_bottom(17, pros::MotorGearset::blue);
 pros::MotorGroup intake({1, 10});
 
 pros::adi::DigitalOut scraper(1, LOW);
 pros::adi::DigitalOut hood(2, LOW);
-pros::adi::DigitalOut descoreRight(3,LOW);
-pros::adi::DigitalOut descoreLeft(4,LOW);
+pros::adi::DigitalOut descoreRight(3, LOW);
+pros::adi::DigitalOut descoreLeft(4, LOW);
