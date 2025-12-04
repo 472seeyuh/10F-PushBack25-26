@@ -3,13 +3,13 @@
 #include "ports.h"
 #include "pros/misc.h"
 #include "pros/misc.hpp"
-#include "helpers.cpp" // IWYU pragma: keep
-
+#include "pros/motors.h"
+#include "autos.hpp"
 
 void initialize() {
 	pros::lcd::initialize();
 	chassis.calibrate();
-	chassis.setPose(0, 0, imu.get_heading());
+	chassis.setPose(0, 0, 0);
     pros::Task screen_task([&]() {
         while (true) {
             // print robot location to the brain screen
@@ -28,15 +28,14 @@ void disabled() {}
 
 void competition_initialize() {}
 
-void autonomous() {
-	chassis.setPose(0, 0, imu.get_heading());
-	chassis.turnToHeading(90, 100000);
-	chassis.waitUntilDone();
-	
+void autonomous() { 
+	solo_awp();
+	// new_solo_awp();
 }
 
 void opcontrol() {
 	pros::Controller controller(pros::E_CONTROLLER_MASTER);
+
 	left_motors.set_brake_mode(pros::E_MOTOR_BRAKE_COAST);
 	right_motors.set_brake_mode(pros::E_MOTOR_BRAKE_COAST);
 
@@ -46,7 +45,8 @@ void opcontrol() {
 
 	while (true) {
 		double fwd = controller.get_analog(ANALOG_LEFT_Y);
-        double turn = pow(controller.get_analog(ANALOG_RIGHT_X), 3) / 10000;
+        // double turn = pow(controller.get_analog(ANALOG_RIGHT_X), 3) / 10000;
+		double turn = controller.get_analog(ANALOG_RIGHT_X);
         if (fabs(fwd) > deadzone || fabs(turn) > deadzone) {
 			left_motors.move(fwd + turn);
 			right_motors.move(fwd - turn);
@@ -65,13 +65,18 @@ void opcontrol() {
 
 		if (r1_pressed) {
 			intake_top.move(127);
+			intake_middle.move(127);
 			intake_bottom.move(127);
 		} else if (r2_pressed) {
 			intake_top.move(-127);
+			intake_middle.move(-127);
 			intake_bottom.move(-127);
 		}
 		if (r1_pressed && r2_pressed) {
 			intake_top.move(-127);
+			// intake_middle.move(-127);
+			// pros::delay(200);
+			intake_middle.move(127);
 			intake_bottom.move(127);
 		}
 
@@ -83,9 +88,29 @@ void opcontrol() {
 		}
 		if (!r1_pressed && !r2_pressed) {
 			intake_top.brake();
+			intake_middle.brake();
 			intake_bottom.brake();
 		}
-
-		pros::delay(20);
+		static bool is_scraper_down = false;
+		if(controller.get_digital_new_press(DIGITAL_L1)) {
+			is_scraper_down = !is_scraper_down;
+			scraper.set_value(is_scraper_down);
+		}
+		static bool is_hood_down=false;
+		if(controller.get_digital_new_press(DIGITAL_A)) {
+			is_hood_down = !is_hood_down;
+			hood.set_value(is_hood_down);
+		}
+		static bool is_descore_right_closed=false;
+		if(controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_RIGHT)) {
+			is_descore_right_closed = !is_descore_right_closed;
+			descoreRight.set_value(is_descore_right_closed);
+		}
+		static bool is_descore_left_closed=false;
+		if(controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_LEFT)) {
+			is_descore_left_closed = !is_descore_left_closed;
+			descoreLeft.set_value(is_descore_left_closed);
+		}
+		pros::delay(10);
 	}
 }
