@@ -29,7 +29,9 @@ void disabled() {}
 void competition_initialize() {}
 
 void autonomous() { 
-	solo_awp();
+	blue_left();
+	// blue_left();
+	// solo_awp();
 	// new_solo_awp();
 }
 
@@ -91,26 +93,45 @@ void opcontrol() {
 			intake_middle.brake();
 			intake_bottom.brake();
 		}
-		static bool is_scraper_down = false;
-		if(controller.get_digital_new_press(DIGITAL_L1)) {
-			is_scraper_down = !is_scraper_down;
-			scraper.set_value(is_scraper_down);
+
+		if (controller.get_digital_new_press(DIGITAL_L1)) {
+			scraper.toggle();
 		}
-		static bool is_hood_down=false;
-		if(controller.get_digital_new_press(DIGITAL_A)) {
-			is_hood_down = !is_hood_down;
-			hood.set_value(is_hood_down);
+		if (controller.get_digital_new_press(DIGITAL_L2)) {
+			hood.toggle();
 		}
-		static bool is_descore_right_closed=false;
-		if(controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_RIGHT)) {
-			is_descore_right_closed = !is_descore_right_closed;
-			descoreRight.set_value(is_descore_right_closed);
+		if (controller.get_digital_new_press(DIGITAL_LEFT)) {
+			descore.toggle();
 		}
-		static bool is_descore_left_closed=false;
-		if(controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_LEFT)) {
-			is_descore_left_closed = !is_descore_left_closed;
-			descoreLeft.set_value(is_descore_left_closed);
+		if (controller.get_digital_new_press(DIGITAL_UP)) {
+			middle_descore.toggle();
 		}
+		if (controller.get_digital_new_press(DIGITAL_RIGHT)) {
+			odom_lift.toggle();
+		}
+		if (controller.get_digital_new_press(DIGITAL_DOWN)) {
+			double_park.toggle();
+		}
+		// static bool is_scraper_down = false;
+		// if(controller.get_digital_new_press(DIGITAL_L1)) {
+		// 	is_scraper_down = !is_scraper_down;
+		// 	scraper.set_value(is_scraper_down);
+		// }
+		// static bool is_hood_down=false;
+		// if(controller.get_digital_new_press(DIGITAL_A)) {
+		// 	is_hood_down = !is_hood_down;
+		// 	hood.set_value(is_hood_down);
+		// }
+		// static bool is_descore_right_closed=false;
+		// if(controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_RIGHT)) {
+		// 	is_descore_right_closed = !is_descore_right_closed;
+		// 	descoreRight.set_value(is_descore_right_closed);
+		// }
+		// static bool is_descore_left_closed=false;
+		// if(controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_LEFT)) {
+		// 	is_descore_left_closed = !is_descore_left_closed;
+		// 	descoreLeft.set_value(is_descore_left_closed);
+		// }
 		pros::delay(10);
 	}
 }

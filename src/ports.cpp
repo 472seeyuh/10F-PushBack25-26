@@ -12,7 +12,7 @@ pros::MotorGroup right_motors({9, 7, 19}, pros::MotorGearset::blue);
 // instantiating drivetrain object with previous motors and other measurements
 lemlib::Drivetrain drivetrain(&left_motors, // left motors
                               &right_motors, // right motors
-                              11.624, // track width (inches) from center of one wheel to the other
+                              10.75, // track width (inches) from center of one wheel to the other
                               lemlib::Omniwheel::NEW_325, // 3.25 inch omnis
                               450, // drivetrain rpm 450
                               2 // 2 for now
@@ -103,9 +103,13 @@ pros::Motor intake_top(6, pros::MotorGearset::green);
 pros::Motor intake_middle(18, pros::MotorGearset::green);
 pros::Motor intake_bottom(17, pros::MotorGearset::blue);
 
-pros::adi::DigitalOut scraper(1, LOW);
-pros::adi::DigitalOut hood(2, LOW);
-pros::adi::DigitalOut descoreRight(3, LOW);
-pros::adi::DigitalOut descoreLeft(4, LOW);
+pros::adi::Pneumatics scraper('h', false);
+pros::adi::Pneumatics hood('f', false);
+pros::adi::Pneumatics descore('e', false);
+pros::adi::Pneumatics double_park('c', false);
+pros::adi::Pneumatics odom_lift('d', true); // remember to change names in ports.h
+pros::adi::Pneumatics middle_descore('g', false);
+// pros::adi::Pneumatics piston6('h', false);
+// pros::adi::Pneumatics piston7('h', false);
 
-pros::Distance distance(1);
+// pros::Distance distance(1);

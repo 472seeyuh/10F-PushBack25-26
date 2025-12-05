@@ -43,11 +43,16 @@ extern pros::Motor intake_middle;
 extern pros::Motor intake_bottom;
 extern pros::v5::MotorGroup intake;
 
-extern pros::adi::DigitalOut scraper;
-extern pros::adi::DigitalOut hood;
-extern pros::adi::DigitalOut descoreRight;
-extern pros::adi::DigitalOut descoreLeft;
+extern pros::adi::Pneumatics scraper;
+extern pros::adi::Pneumatics hood;
+extern pros::adi::Pneumatics descore;
+extern pros::adi::Pneumatics double_park;
+extern pros::adi::Pneumatics odom_lift;
+extern pros::adi::Pneumatics middle_descore;
+// extern pros::adi::Pneumatics piston5;
+// extern pros::adi::Pneumatics piston6;
+// extern pros::adi::Pneumatics piston7;
 
 // sensors
-extern pros::Distance distance;
+// extern pros::Distance distance;
 // extern pros:: optical;
