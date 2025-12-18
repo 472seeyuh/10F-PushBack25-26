@@ -4,9 +4,17 @@
 #include "pros/misc.hpp"
 // #include "helpers.cpp" // IWYU pragma: keep
 
+void right_elims();
+void testing();
+void left_elims();
+
 void solo_awp();
 void blue_right();
 void blue_left();
+void move_forward();
+void solo_awp2();
+void skills();
+
 void red_right();
 void red_left();
 void blue_solo_awp();

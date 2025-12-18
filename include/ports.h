@@ -6,6 +6,7 @@
 #include "pros/imu.hpp"
 #include "pros/motor_group.hpp"
 #include "pros/distance.h"
+#include "pros//optical.hpp"
 
 // drivetrain motors
 extern pros::MotorGroup left_motors;
@@ -54,5 +55,5 @@ extern pros::adi::Pneumatics middle_descore;
 // extern pros::adi::Pneumatics piston7;
 
 // sensors
-// extern pros::Distance distance;
-// extern pros:: optical;
+extern pros::Distance park;
+extern pros::Optical color_sort;
