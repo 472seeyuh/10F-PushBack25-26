@@ -11,7 +11,8 @@ void initialize() {
 
 	pros::lcd::initialize();
 	chassis.calibrate();
-	chassis.setPose(0, 0, 0);
+	// chassis.setPose(0, 0, 0);
+	chassis.setPose(44.5, -14, 270);
 	// color_sort.set_led_pwm(100);
     pros::Task screen_task([&]() {
         while (true) {
@@ -51,7 +52,7 @@ void autonomous() {
 	// pros::delay(10000000);
 	// solo_awp();
 	// left_elims();
-	blue_left();
+	// blue_left();
 	// right_elims();
 	// chassis.setPose(-48.72, -4.56, 90);
     // chassis.turnToHeading(90, 100000);
@@ -71,6 +72,7 @@ void autonomous() {
 	// solo_awp();
 	// move_forward();
 	// solo_awp2();
+	left_auto();
 }
 
 // void color_sort_task() {

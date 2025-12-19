@@ -28,3 +28,6 @@ void color_sort_blue();
 void double_park_macro();
 
 void tester();
+void move_intake();
+
+void left_auto();
