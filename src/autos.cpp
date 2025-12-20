@@ -6,7 +6,6 @@
 #include "pros/misc.hpp"
 #include "autos.hpp"
 #include "pros/motors.h"
-#include "testing/Follower.hpp"
 #include "testing/Primitives.hpp"
 
 void waitUntilRed(uint32_t timeout_ms = 5000) {
@@ -166,52 +165,281 @@ void right_elims() {
 
 }
 
-QuinticHermitePath makeExamplePath() {
-    // Vector2 P0(-4.80f,  -42.00f);
-    // Vector2 T0(-4.56f,  -23.28f);
-
-    // Vector2 P1(-34.56f, -37.92f);
-    // Vector2 T1(-44.16f, -41.52f);
-
-    // Vector2 P2(-29.76f, -47.04f);
-    // Vector2 T2(-2.40f,  -47.52f);
-
-
-	Vector2 P0(-48.72f,  -4.56f);
-    Vector2 T0(-32.64f,  -4.56f);
-
-    Vector2 P1(-6.48f, -39.60f);
-    Vector2 T1(-6.48f, -55.44f);
-
-    // Vector2 P2(-29.76f, -47.04f);
-    // Vector2 T2(-2.40f,  -47.52f);
-
-    std::vector<Vector2> positions = { P0, P1 };//, P2 };
-    std::vector<Vector2> tangents  = { T0, T1 }; //, T2 };
-
-    return QuinticHermitePath::fromNodes(positions, tangents);
+int getSignOf(float n) {
+    return (n > 0) - (n < 0);
 }
 
+static inline float wrap360(float deg) {
+    deg = std::fmod(deg, 360.0f);
+    if (deg < 0) deg += 360.0f;
+    return deg;
+}
+
+float getAngleError(float targetDeg, float currentDeg) {
+    targetDeg  = wrap360(targetDeg);
+    currentDeg = wrap360(currentDeg);
+
+    float diff = targetDeg - currentDeg;
+
+    // wrap to [-180, 180]
+    diff = std::fmod(diff + 180.0f, 360.0f);
+    if (diff < 0) diff += 360.0f;
+    return diff - 180.0f;
+}
+
+
+// float getAngleError(float target, float current) { // IN RADIANS?
+//     target = std::fmod(std::fmod(target, 2 * M_PI) + 2 * M_PI, 2 * M_PI);
+//     return std::remainder(target - current, 2 * M_PI);
+// }
+
+// static constexpr double FIELD_MIN = -72.0;
+// static constexpr double FIELD_MAX =  72.0;
+// static constexpr double MM_TO_IN  = 1.0 / 25.4;
+// enum SensorMask : uint8_t {
+//   USE_FRONT = 1 << 0,
+//   USE_LEFT  = 1 << 1,
+//   USE_RIGHT = 1 << 2
+// };
+// static double wrapRad(double a) {
+//   while (a >= M_PI) a -= 2 * M_PI;
+//   while (a < -M_PI) a += 2 * M_PI;
+//   return a;
+// }
+
+// static double headingDegToUnitCircleRad(double headingDeg, bool headingIsCompass = true) {
+//   double rad = headingDeg * M_PI / 180.0;
+//   if (!headingIsCompass) {
+//     return wrapRad(rad);
+//   }
+//   // compass: 0° = +Y, CW positive  -> unit circle: 0 rad = +X, CCW positive
+//   // Example mapping: unit = (90° - heading)
+//   return wrapRad((M_PI / 2.0) - rad);
+// }
+
+// // Rotate a local offset (lx, ly) into global using theta
+// static void rotateLocalToGlobal(double lx, double ly, double theta, double &gx, double &gy) {
+//   double c = std::cos(theta);
+//   double s = std::sin(theta);
+//   gx = lx * c - ly * s;
+//   gy = lx * s + ly * c;
+// }
+
+
+// // Compute one sensor-based estimate of x or y.
+// // mountAngleRad: sensor forward direction relative to robot forward:
+// //   front = 0, left = +pi/2, right = -pi/2  (assuming robot forward is +X in its local frame)
+// static void estimateFromSensor(
+//     double theta,
+//     double measuredIn,
+//     double sensorOffsetX_local,
+//     double sensorOffsetY_local,
+//     double mountAngleRad,
+//     bool &hasX, double &xEst,
+//     bool &hasY, double &yEst
+// ) {
+//   // Sensor global position
+//   double offx_g, offy_g;
+//   rotateLocalToGlobal(sensorOffsetX_local, sensorOffsetY_local, theta, offx_g, offy_g);
+
+//   // Sensor ray direction (unit)
+//   double dirAng = theta + mountAngleRad;
+//   double dx = std::cos(dirAng);
+//   double dy = std::sin(dirAng);
+
+//   // Decide which wall it will hit: vertical vs horizontal based on dominant component
+//   if (std::fabs(dx) >= std::fabs(dy)) {
+//     // Hits a vertical wall x = ±72
+//     double wallX = (dx >= 0) ? FIELD_MAX : FIELD_MIN;
+
+//     // sensor_x = robot_x + offx_g
+//     // wallX = sensor_x + dx * measured  => robot_x = wallX - dx*measured - offx_g
+//     hasX = true;
+//     xEst = wallX - dx * measuredIn - offx_g;
+//   } else {
+//     // Hits a horizontal wall y = ±72
+//     double wallY = (dy >= 0) ? FIELD_MAX : FIELD_MIN;
+
+//     hasY = true;
+//     yEst = wallY - dy * measuredIn - offy_g;
+//   }
+// }
+
+// Pose resetPoseFromDistances(
+//     double inertialHeadingDeg,
+//     uint8_t sensorMask,
+//     // robot geometry (inches)
+//     double robotLengthIn,
+//     double robotWidthIn,
+//     // sensor inset from robot edges (inches)
+//     double frontInset = 0.0,
+//     double sideInset  = 0.0,
+//     bool inertialHeadingIsCompass = true
+// ) {
+// 	Pose pose{0.0, 0.0, 0.0};
+
+// 	// ---- heading ----
+// 	pose.theta = headingDegToUnitCircleRad(inertialHeadingDeg, inertialHeadingIsCompass);
+
+// 	// ---- robot geometry ----
+// 	const double halfL = robotLengthIn / 2.0;
+// 	const double halfW = robotWidthIn  / 2.0;
+
+// 	// Local offsets to sensor faces (robot frame: +X forward, +Y left)
+// 	const double front_x =  halfL - frontInset, front_y = 0.0;
+// 	const double left_x  =  0.0,               left_y  =  halfW - sideInset;
+// 	const double right_x =  0.0,               right_y = -halfW + sideInset;
+
+// 	// Sensor pointing directions (robot frame)
+// 	const double angFront = 0.0;
+// 	const double angLeft  =  M_PI / 2.0;
+// 	const double angRight = -M_PI / 2.0;
+
+// 	// ---- accumulate estimates ----
+// 	double xSum = 0.0, ySum = 0.0;
+// 	int xCount = 0, yCount = 0;
+
+// 	auto trySensor = [&](pros::Distance &sensor,
+// 						double sx, double sy,
+// 						double mountAng) {
+// 	double din;
+
+// 	bool hasX = false, hasY = false;
+// 	double xEst = 0.0, yEst = 0.0;
+
+// 	estimateFromSensor(
+// 		pose.theta,
+// 		din,
+// 		sx, sy,
+// 		mountAng,
+// 		hasX, xEst,
+// 		hasY, yEst
+// 	);
+
+// 	if (hasX) { xSum += xEst; xCount++; }
+// 	if (hasY) { ySum += yEst; yCount++; }
+// 	};
+
+// 	if (sensorMask & USE_FRONT) trySensor(front_distance, front_x, front_y, angFront);
+// 	if (sensorMask & USE_LEFT)  trySensor(left_distance,  left_x,  left_y,  angLeft);
+// 	if (sensorMask & USE_RIGHT) trySensor(right_distance, right_x, right_y, angRight);
+
+// 	// ---- finalize pose ----
+// 	if (xCount > 0) pose.x = xSum / xCount;
+// 	if (yCount > 0) pose.y = ySum / yCount;
+
+// 	// Clamp to field
+// 	pose.x = std::fmax(FIELD_MIN, std::fmin(FIELD_MAX, pose.x));
+// 	pose.y = std::fmax(FIELD_MIN, std::fmin(FIELD_MAX, pose.y));
+
+// 	return pose;
+// }
+
+
+
+lemlib::PID lateralPID(lateral_controller.kP, lateral_controller.kI, lateral_controller.kD, lateral_controller.windupRange, true);
+lemlib::PID angularPID(angular_controller.kP, angular_controller.kI, angular_controller.kD, angular_controller.windupRange, true);
+
 void testing() {
-    chassis.setPose(-4.8, -42.0, 0.0); // or whatever your starting pose is
+	chassis.setPose(-40, 0, 90);
+	follow({
+		{-40, 0}, // P0
+		{23, 0},  // T0
+		{-5, 27}, // P1
+		{60, 27}  // T1
+	}, 5000);
 
-    QuinticHermitePath path = makeExamplePath();
+	// Example robot dims (inches)
+	// double robotLen = 17.0;
+	// double robotWid = 15.0;
 
-    FollowerSettings settings;
-    settings.forwards                 = true;
-    settings.loopDtMs                 = 10;
-    settings.perMoveExtraMs           = 30;
-    settings.maxTotalTimeMs           = 5000;
-    // settings.endDistanceThreshold     = 1.0f;
+	// // Suppose inertial gives heading in degrees (0 at +Y, clockwise) -> compass style:
+	// double headingDeg = chassis.getPose().theta;
 
-    // tweak these:
-    settings.carrotSettings.crossTrackGain        = 5.0f;
-    settings.carrotSettings.maxCorrectionAngleRad = 100;//3.14159265f / 3.0f;
+	// // Use front + left to reset
+	// resetPoseFromDistances(
+	// 	headingDeg,
+	// 	USE_FRONT | USE_LEFT,
+	// 	robotLen,
+	// 	robotWid,
+	// 	/*frontInset=*/0.5,
+	// 	/*sideInset=*/0.25,
+	// 	/*inertialHeadingIsCompass=*/true
+	// );
 
-    // settings.moveParams.maxSpeed = 127;
-    // settings.moveParams.minSpeed = 0;
+}
 
-    followQuinticHermitePath(path, chassis, settings);
+void follow(const QuinticHermiteSpline& spline, int timeout, Params params) {
+    int startTime = pros::millis();
+    const Point2 endPoint = spline.getPointAt(1.0f);
+
+	lateralPID.reset();
+    angularPID.reset();
+
+    while (pros::millis() - startTime < timeout) {
+        lemlib::Pose pose = chassis.getPose();
+        Point2 currentPoint(pose.x, pose.y);
+
+        if (currentPoint.getDistanceTo(endPoint) <= params.exitDistance) break;
+
+        float t = spline.getClosestParameterTo(currentPoint);
+        Point2 closestPoint = spline.getPointAt(t);
+
+        Line endTangent = spline.getTangentLineAt(1.0f);
+        Line closestTangent = spline.getTangentLineAt(t);
+
+        Vector2 tangentVector = spline.getFirstDerivativeAt(t);
+
+        Vector2 distanceVector = currentPoint - closestPoint;
+
+        float signedXTE = currentPoint.getDistanceTo(closestPoint) * getSignOf(distanceVector.getCrossProductOf(tangentVector));
+
+        float theta = params.crossTrackGain * signedXTE * spline.getCurvatureAt(t);
+        closestTangent = closestTangent.withRotation(theta, closestPoint);
+
+		if (std::fabs(closestTangent.d.getCrossProductOf(endTangent.d)) < params.kEpsilon) {
+            Vector2 perpendicular(-endTangent.d.y, endTangent.d.x);
+            endTangent = Line(endTangent.p, perpendicular);
+        }
+        
+        Point2 carrotPoint = endTangent.getIntersectionWith(closestTangent);
+        Vector2 carrotVector = carrotPoint - closestPoint;
+
+        if (tangentVector.getDotProductOf(carrotVector) < 0.0f) carrotPoint = carrotPoint.getReflectedAcross(closestPoint);
+
+        // float currentAngle = params.forwards ? 90.0f - pose.theta : 270.0f - pose.theta;
+        // float targetAngle = currentPoint.getAngleTo(carrotPoint) * 180.0f / M_PI;
+        // float angularError = getAngleError(targetAngle, currentAngle);
+        // float lateralError = currentPoint.getDistanceTo(endPoint) * std::cos(getAngleError(90.0f - pose.theta, targetAngle) * M_PI / 180.0f);
+
+        // float lateralPower = 6 * lateralError; //lateralPID.update(lateralError);
+        // float angularPower = 2 * angularError; // angularPID.update(angularError);
+
+        // lateralPower = std::clamp(lateralPower, -params.maxPower, params.maxPower);
+        // angularPower = std::clamp(angularPower, -params.maxPower, params.maxPower);
+
+        // if (params.forwards && lateralPower < std::fabs(params.minPower) && lateralPower > 0.0f) lateralPower = std::fabs(params.minPower);
+        // else if (!params.forwards && -lateralPower < std::fabs(params.minPower) && lateralPower < 0.0f) lateralPower = -std::fabs(params.minPower);
+
+        // float leftPower = lateralPower - angularPower;
+        // float rightPower = lateralPower + angularPower;
+
+        // float ratio = std::max(std::fabs(leftPower), std::fabs(rightPower)) / params.maxPower;
+        
+        // if (ratio > 1) {
+        //     leftPower /= ratio;
+        //     rightPower /= ratio;
+        // }
+
+        // left_motors.move(leftPower);
+        // right_motors.move(rightPower);
+		chassis.moveToPoint(carrotPoint.x, carrotPoint.y, 1000, {.forwards=params.forwards, .maxSpeed=params.maxPower, .minSpeed=params.minPower});
+        pros::delay(10);
+		chassis.cancelMotion();
+    }
+
+	// left_motors.brake();
+	// right_motors.brake();
 }
 
 Constraints constraints {
@@ -580,42 +808,175 @@ void blue_right() {
 }
 
 void skills() {
-	chassis.setPose(44.5, 8, 0);
-    //lower scraper
-	// scraper.extend();
-    intake_bottom.move(127);
-	intake_middle.move(127);
-	// intake_top.move(127);
-    followScraper(Trajectory({
-        {Pose(44.5, 8, 90), 30},
-        {Pose(58, 42, 355), 40}
-    }, constraints), true);
-	// intake_bottom.move(127);
-    // chassis.moveToPose(44.5, 48, 0, 1000);
-    // chassis.turnToHeading(90, 1000);
-    chassis.moveToPose(70, chassis.getPose().y, 90, 1200);
-    chassis.moveToPose(30, 48.5, 90, 3000, {.forwards=false});
-    //raise hood
-	// intake_bottom.move(127);
+	chassis.setPose(0, 0, 270);
 
-    chassis.waitUntilDone();
-	hood.extend();
+	/*odom_lift.toggle();
+
+	chassis.setPose(0, 0, 270);
+	intake_bottom.move(127);
+	intake_middle.move(127);
 	intake_top.move(127);
-    // intake_middle.move(127);
-    pros::delay(3000);
-    // intake_middle.move(0);
-    // intake_top.move(0);
-    //close hood
-	intake_top.move(0);
-	scraper.retract();
-	
-	// chassis.setPose(0, 0, 0);
-	chassis.moveToPose(63.5, 22, 180, 2000, {.lead=0.4});
+	chassis.moveToPoint(-10, 0, 1000);
+	pros::delay(2000);
+	chassis.moveToPoint(-10, 0, 1000);
+	pros::delay(2500);
+	chassis.moveToPoint(10, 0, 1000, {.forwards=false});
+	chassis.waitUntilDone();*/
+	float x = -72 + 7.5 + (front_distance.get_distance() / 25.4); // starting angle is 270
+	// float theta = (90 - chassis.getPose().theta + 360) * M_PI / 180;
+	// float x = -72 + (front_distance.get_distance() * std::cos(theta) / 25.4);
+	float y = (left_distance.get_distance() - right_distance.get_distance()) / 25.4;
+	// float y = (left_distance.get_distance() - right_distance.get_distance()) * std::cos(theta) / 25.4;
+
+	/*odom_lift.toggle();
+	pros::delay(250);*/
+	chassis.setPose(x, y, chassis.getPose().theta);
+	// pros::delay(1000000000);
+	intake_bottom.move(127);
+	intake_middle.move(127);
+	intake_top.move(127);
+	chassis.turnToPoint(-26, -21, 750);
+	chassis.moveToPoint(-26, -21, 1000);
+	chassis.moveToPoint(-21, -26, 500);
+	chassis.turnToHeading(45, 500);
+	chassis.moveToPoint(-8, -13, 1500);
 	chassis.waitUntilDone();
-	odom_lift.toggle();
-	chassis.moveToPose(63.5, -77, 180, 1100);
 	intake_bottom.move(-127);
+	intake_middle.move(-127);
+	intake_top.move(-80);
+	pros::delay(4000);	
+	intake_bottom.move(127);
+	intake_middle.move(127);
+	intake_top.move(127);
+	chassis.moveToPoint(-40, -46.5, 1500, {.forwards=false}); // first matchloader
+	chassis.waitUntilDone();
+	scraper.extend();
+	chassis.turnToHeading(270, 750);
+	chassis.moveToPoint(-62, -46.5, 3000);
+	chassis.moveToPoint(-38, -57, 1000, {.forwards=false});
+	chassis.waitUntilDone();
+	scraper.retract();
+	chassis.turnToHeading(270, 300);
+	chassis.moveToPoint(34, -57, 2000, {.forwards=false});
+	// chassis.turnToHeading(135, 1000);
+	chassis.moveToPoint(40, -46.5, 1000, {.forwards=false});
+	chassis.turnToHeading(90, 1000);
+	chassis.waitUntilDone();
+	hood.extend();
+	scraper.extend();
+	chassis.moveToPoint(28, -46.5, 1000, {.forwards=false});
+	chassis.moveToPoint(62, -46.5, 3000);
+	chassis.moveToPoint(20, -46.5, 1750, {.forwards=false, .maxSpeed=70});
+	chassis.waitUntil(20);
+	hood.extend();
+	scraper.retract();
+	// chassis.setPose(44.5, 8, 0);
+    // //lower scraper
+	// // scraper.extend();
+    // intake_bottom.move(127);
+	// intake_middle.move(127);
+	// // intake_top.move(127);
+    // followScraper(Trajectory({
+    //     {Pose(44.5, 8, 90), 30},
+    //     {Pose(58, 42, 355), 40}
+    // }, constraints), true);
+	// // intake_bottom.move(127);
+    // // chassis.moveToPose(44.5, 48, 0, 1000);
+    // // chassis.turnToHeading(90, 1000);
+    // chassis.moveToPose(70, chassis.getPose().y, 90, 1200);
+    // chassis.moveToPose(30, 48.5, 90, 3000, {.forwards=false});
+    // //raise hood
+	// // intake_bottom.move(127);
+
+    // chassis.waitUntilDone();
+	// hood.extend();
+	// intake_top.move(127);
+    // // intake_middle.move(127);
+    // pros::delay(3000);
+    // // intake_middle.move(0);
+    // // intake_top.move(0);
+    // //close hood
+	// intake_top.move(0);
+	// scraper.retract();
+	
+	// // chassis.setPose(0, 0, 0);
+	// chassis.moveToPose(63.5, 22, 180, 2000, {.lead=0.4});
+	// chassis.waitUntilDone();
+	// odom_lift.toggle();
+	// chassis.moveToPose(63.5, -77, 180, 1100);
+	// intake_bottom.move(-127);
 }
+
+void move_intake(int voltage) {
+	intake_top.move(voltage);
+	intake_middle.move(voltage);
+	intake_bottom.move(voltage);
+}
+void move_intake(int voltage1, int voltage2, int voltage3) {
+	intake_top.move(voltage1);
+	intake_middle.move(voltage2);
+	intake_bottom.move(voltage3);
+}
+
+void left_auto() {
+    chassis.setPose(44.5, -14, 270);
+    move_intake(127);
+    chassis.turnToPoint(16, -27.5, 50);
+    chassis.waitUntilDone();
+    chassis.moveToPoint(16, -27.5, 600);
+    pros::delay(325);
+    scraper.extend();
+    chassis.waitUntilDone();
+    chassis.turnToHeading(180, 100);
+    chassis.waitUntilDone();
+    scraper.retract();
+    chassis.moveToPoint(4.25, -39.5, 775);
+    pros::delay(500);
+    scraper.extend();
+    chassis.waitUntilDone();
+    chassis.turnToHeading(180, 400);
+    chassis.waitUntilDone();
+
+    chassis.turnToHeading(200, 150);
+    chassis.waitUntilDone();
+    chassis.moveToPoint(23.5, -25.5, 700, {.forwards=false});
+    chassis.waitUntilDone();
+    chassis.turnToHeading(315, 150);
+    chassis.waitUntilDone();
+    move_intake(0);
+    chassis.moveToPoint(38, -46.5, 840, {.forwards=false});
+    chassis.waitUntilDone();
+    chassis.turnToHeading(0, 300);
+    chassis.waitUntilDone();
+    chassis.moveToPose(16, -48, 80, 2000, {.forwards=false});
+    pros::delay(1350);
+    hood.extend();
+    move_intake(127);
+    chassis.waitUntilDone();
+    pros::delay(400);
+    // chassis.moveToPoint(26, -48, 1000, {.forwards=false});
+    // pros::delay(700);
+    // hood.extend();
+    // chassis.waitUntilDone();
+    // chassis.turnToHeading(90, 200);
+    // chassis.waitUntilDone();
+
+    chassis.moveToPoint(60, -47.5, 1700, {.maxSpeed=80});
+    pros::delay(500);
+    hood.retract();
+    chassis.waitUntilDone();
+    chassis.moveToPoint(48, -47.5, 600, {.forwards=false});
+    chassis.waitUntilDone();
+    chassis.turnToHeading(135, 350);
+    chassis.moveToPoint(13, -14, 1000, {.forwards=false});
+    chassis.waitUntilDone();
+    move_intake(-127);
+    pros::delay(300);
+    intake_top.move(-127);
+    intake_middle.move(127);
+    intake_bottom.move(127);
+}
+
 
 /*void blue_left() {
 	// odom_lift.extend();

@@ -51,7 +51,9 @@ void autonomous() {
 	// pros::delay(10000000);
 	// solo_awp();
 	// left_elims();
-	blue_left();
+	// testing();
+	skills();
+	// blue_left();
 	// right_elims();
 	// chassis.setPose(-48.72, -4.56, 90);
     // chassis.turnToHeading(90, 100000);

@@ -2,7 +2,13 @@
 #include "lemlib/api.hpp" // IWYU pragma: keep
 #include "pros/misc.h"
 #include "pros/misc.hpp"
+#include "testing/Primitives.hpp"
 // #include "helpers.cpp" // IWYU pragma: keep
+
+extern lemlib::PID lateralPID;
+extern lemlib::PID angularPID;
+
+extern void follow(const QuinticHermiteSpline& spline, int timeout, Params params = {});
 
 void right_elims();
 void testing();
@@ -14,6 +20,7 @@ void blue_left();
 void move_forward();
 void solo_awp2();
 void skills();
+void left_auto();
 
 void red_right();
 void red_left();

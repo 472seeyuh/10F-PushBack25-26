@@ -145,4 +145,7 @@ pros::adi::Pneumatics middle_descore('g', false);
 // pros::adi::Pneumatics piston7('h', false);
 
 pros::Distance park(12);
+pros::Distance left_distance(3);
+pros::Distance right_distance(14);
+pros::Distance front_distance(16);
 pros::Optical color_sort(13);

@@ -1,7 +1,7 @@
 #pragma once
 
 #include "lemlib/chassis/chassis.hpp"
-#include "lemlib/chassis/trackingWheel.hpp"
+// #include "lemlib/chassis/trackingWheel.hpp"
 #include "pros/distance.hpp"
 #include "pros/imu.hpp"
 #include "pros/motor_group.hpp"
@@ -53,6 +53,9 @@ extern pros::adi::Pneumatics middle_descore;
 // extern pros::adi::Pneumatics piston5;
 // extern pros::adi::Pneumatics piston6;
 // extern pros::adi::Pneumatics piston7;
+extern pros::Distance left_distance;
+extern pros::Distance right_distance;
+extern pros::Distance front_distance;
 
 // sensors
 extern pros::Distance park;
