@@ -1001,24 +1001,33 @@ void move_intake(int voltage) {
 	intake_bottom.move(voltage);
 }
 
+void move_intake(int voltage1, int voltage2, int voltage3) {
+	intake_top.move(voltage1);
+	intake_middle.move(voltage2);
+	intake_bottom.move(voltage3);
+}
+
 void left_auto() {
 	chassis.setPose(44.5, -14, 270);
 	move_intake(127);
-	chassis.turnToPoint(16, -27.5, 50);
+	chassis.turnToPoint(16, -27.5, 80);
 	chassis.waitUntilDone();
-	chassis.moveToPoint(16, -27.5, 600);
-	pros::delay(325);
+	chassis.moveToPoint(17, -26.5, 600);
+	pros::delay(400);
 	scraper.extend();
 	chassis.waitUntilDone();
-	chassis.turnToHeading(180, 100);
-	chassis.waitUntilDone();
+	pros::delay(575);
 	scraper.retract();
-	chassis.moveToPoint(4.25, -39.5, 775);
-	pros::delay(500);
+	pros::delay(100);
+	chassis.turnToHeading(180, 125);
+	chassis.waitUntilDone();
+	chassis.moveToPoint(6, -40.5, 775);
+	pros::delay(575);
 	scraper.extend();
 	chassis.waitUntilDone();
-	chassis.turnToHeading(180, 400);
+	chassis.turnToHeading(185, 400);
 	chassis.waitUntilDone();
+	pros::delay(200);
 
 	chassis.turnToHeading(200, 150);
 	chassis.waitUntilDone();
@@ -1026,36 +1035,44 @@ void left_auto() {
 	chassis.waitUntilDone();
 	chassis.turnToHeading(315, 150);
 	chassis.waitUntilDone();
-	move_intake(0);
-	chassis.moveToPoint(38, -46.5, 840, {.forwards=false});
+	move_intake(127, 127, 0);
+	chassis.moveToPoint(38, -47.5, 840, {.forwards=false});
 	chassis.waitUntilDone();
 	chassis.turnToHeading(0, 300);
 	chassis.waitUntilDone();
-	chassis.moveToPose(16, -48, 80, 2000, {.forwards=false});
+	chassis.moveToPose(16, -48, 90, 2000, {.forwards=false});
 	pros::delay(1350);
 	hood.extend();
 	move_intake(127);
 	chassis.waitUntilDone();
-	pros::delay(400);
-	// chassis.moveToPoint(26, -48, 1000, {.forwards=false});
-	// pros::delay(700);
-	// hood.extend();
+	pros::delay(550);
+
+	// chassis.moveToPoint(36, -47.5, 200);
+	hood.retract();
 	// chassis.waitUntilDone();
-	// chassis.turnToHeading(90, 200);
+	// chassis.moveToPoint(29, -47.5, 400, {.forwards=false});
 	// chassis.waitUntilDone();
 
-	chassis.moveToPoint(60, -47.5, 1700, {.maxSpeed=80});
-	pros::delay(500);
-	hood.retract();
+	chassis.moveToPoint(60, -47.5, 1800, {.maxSpeed=67});
 	chassis.waitUntilDone();
 	chassis.moveToPoint(48, -47.5, 600, {.forwards=false});
 	chassis.waitUntilDone();
 	chassis.turnToHeading(135, 350);
-	chassis.moveToPoint(13, -14, 1000, {.forwards=false});
+	chassis.moveToPoint(14, -15, 1250, {.forwards=false, .maxSpeed=100});
 	chassis.waitUntilDone();
 	move_intake(-127);
-	pros::delay(300);
-	intake_top.move(-127);
-	intake_middle.move(127);
-	intake_bottom.move(127);
+	pros::delay(200);
+	move_intake(-100, 100, 100);
+	pros::delay(750);
+
+	move_intake(0);
+	chassis.moveToPoint(33.5, -30, 1100);
+	chassis.waitUntilDone();
+	hood.retract();
+	chassis.turnToHeading(80, 300);
+	chassis.waitUntilDone();
+	chassis.moveToPoint(10, -47.5, 700, {.forwards=false});
+	chassis.waitUntil(26);
+	chassis.turnToHeading(100, 200);
+	chassis.waitUntilDone();
 }
