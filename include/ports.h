@@ -60,3 +60,5 @@ extern pros::Distance front_distance;
 // sensors
 extern pros::Distance park;
 extern pros::Optical color_sort;
+
+extern pros::Controller controller;

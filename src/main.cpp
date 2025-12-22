@@ -1,5 +1,6 @@
 #include "main.h"
 #include "lemlib/api.hpp" // IWYU pragma: keep
+#include "lemlib/chassis/chassis.hpp"
 #include "ports.h"
 #include "pros/misc.h"
 #include "pros/misc.hpp"
@@ -21,7 +22,6 @@ void initialize() {
 			pros::screen::print(pros::E_TEXT_MEDIUM_CENTER, 3, "Theta: %f", chassis.getPose().theta);
 			pros::screen::print(pros::E_TEXT_MEDIUM_CENTER, 4, "Park distance: %d", park.get());
 			pros::screen::print(pros::E_TEXT_MEDIUM_CENTER, 5, "Hue: %f", color_sort.get_hue());
-
             // delay to save resources
             pros::delay(20);
         }
@@ -47,11 +47,15 @@ void competition_initialize() {}
 
 void autonomous() { 
 	// chassis.setPose(0, 0, 0);
-	// chassis.turnToHeading(90, 1000000);
+	// chassis.moveToPoint(0, 30, 100000000);
+	// chassis.setPose(0, 0, 0);
+	// chassis.turnToHeading(30, 5000);
+	// chassis.turnToHeading(0, 4000, {.direction=lemlib::AngularDirection::CW_CLOCKWISE});
 	// pros::delay(10000000);
 	// solo_awp();
 	// left_elims();
 	// testing();
+	// pros::delay(10000000000000000000);
 	skills();
 	// blue_left();
 	// right_elims();
@@ -174,10 +178,11 @@ void park_macro() {
     parkTask = nullptr;
 }
 
+pros::Controller controller(pros::E_CONTROLLER_MASTER);
+
 
 void opcontrol() {
 	// pros::Task colorTask(color_sort_task);
-	pros::Controller controller(pros::E_CONTROLLER_MASTER);
 
 	left_motors.set_brake_mode(pros::E_MOTOR_BRAKE_COAST);
 	right_motors.set_brake_mode(pros::E_MOTOR_BRAKE_COAST);
@@ -230,6 +235,7 @@ void opcontrol() {
 		}
 		if (r1_pressed && r2_pressed) {
 			intake_top.move_velocity(-600);
+			// intake_top.move_velocity(-50);
 			// intake_middle.move(-127);
 			// pros::delay(200);
 			intake_middle.move_velocity(600);

@@ -13,8 +13,6 @@ struct Params {
     float kEpsilon = 1e-6;
 };
 
-// ==================== Vector2 ==================== //
-
 class Vector2 {
 public:
     float x, y;
@@ -57,8 +55,6 @@ public:
     }
 };
 
-// ==================== Point2 ==================== //
-
 class Point2 {
 public:
     float x, y;
@@ -82,35 +78,27 @@ public:
         return Point2(2.0f * center.x - x, 2.0f * center.y - y);
     }
 
-    // Point + Vector -> Point
     Point2 operator+(const Vector2& v) const {
         return { x + v.x, y + v.y };
     }
 
-    // Point - Vector -> Point
     Point2 operator-(const Vector2& v) const {
         return { x - v.x, y - v.y };
     }
 
-    // Point - Point -> Vector
     Vector2 operator-(const Point2& p) const {
         return { x - p.x, y - p.y };
     }
 };
 
-// ==================== Line ==================== //
-
 class Line {
 public:
-    // Parametric infinite line: P(t) = p + t * d
-    Point2  p;   // point on the line
-    Vector2 d;   // direction (non-zero)
+    Point2  p;
+    Vector2 d; 
 
-    // Point + Direction
     Line(const Point2& point, const Vector2& direction)
         : p(point), d(direction) {}
 
-    // Two points
     Line(const Point2& p1, const Point2& p2)
         : p(p1), d(p2 - p1) {}
 
@@ -121,11 +109,6 @@ public:
     Point2 getIntersectionWith(const Line& other) const {
         Vector2 r = other.p - p;
         float denom = d.getCrossProductOf(other.d);
-
-        // if (std::fabs(denom) < 1e-6f) {
-        //     throw std::runtime_error("Lines are parallel or coincident");
-        // }
-
         float t = r.getCrossProductOf(other.d) / denom;
         return getPointAt(t);
     }
@@ -140,14 +123,12 @@ public:
         float c = std::cos(theta);
         float s = std::sin(theta);
 
-        // Rotate direction vector
         Vector2 dRot(
             d.x * c - d.y * s,
             d.x * s + d.y * c
         );
 
-        // Rotate anchor point about pivot
-        Vector2 fromPivot = p - pivot;   // Vector from pivot to p
+        Vector2 fromPivot = p - pivot; 
         Vector2 fromPivotRot(
             fromPivot.x * c - fromPivot.y * s,
             fromPivot.x * s + fromPivot.y * c
@@ -158,25 +139,18 @@ public:
     }
 };
 
-// ==================== QuinticHermiteSpline ==================== //
-
 class QuinticHermiteSpline {
 public:
-    // Endpoint positions
     Point2 p0, p1;
-
-    // Tangent vectors (real vectors, not endpoints)
     Vector2 v0, v1;
 
-    // v0Endpoint = P0 + v0, v1Endpoint = P1 + v1
     QuinticHermiteSpline(const Point2& p0, const Point2& v0Endpoint, const Point2& p1, const Point2& v1Endpoint) {
         this->p0 = p0;
         this->p1 = p1;
-        this->v0 = v0Endpoint - p0; // Point - Point -> Vector
-        this->v1 = v1Endpoint - p1; // Point - Point -> Vector
+        this->v0 = v0Endpoint - p0;
+        this->v1 = v1Endpoint - p1; 
     }
 
-    // Evaluate position on the spline at parameter t in [0, 1]
     Point2 getPointAt(float t) const {
         float t2 = t*t, t3 = t2*t, t4 = t3*t, t5 = t4*t;
 
@@ -191,7 +165,6 @@ public:
         return Point2(x, y);
     }
 
-    // First derivative (velocity)
     Vector2 getFirstDerivativeAt(float t) const {
         float t2 = t*t, t3 = t2*t, t4 = t3*t;
 
@@ -206,7 +179,6 @@ public:
         return Vector2(x, y);
     }
 
-    // Second derivative (acceleration)
     Vector2 getSecondDerivativeAt(float t) const {
         float t2 = t*t, t3 = t2*t;
 
@@ -221,10 +193,8 @@ public:
         return Vector2(x, y);
     }
 
-    // Returns the parameter t in [0,1] of the closest point on the spline to q.
     float getClosestParameterTo(const Point2& q, int samples = 50, int newtonIters = 8) const
     {
-        // --- 1) Coarse sampling ---
         float bestT = 0.0f;
         float bestDist2 = std::numeric_limits<float>::infinity();
 
@@ -242,19 +212,16 @@ public:
             }
         }
 
-        // --- 2) Newton refinement on g(t) = ||C(t)-q||^2 ---
         float t = bestT;
         for (int iter = 0; iter < newtonIters; ++iter) {
             Point2  C   = getPointAt(t);
             Vector2 Cp  = getFirstDerivativeAt(t);
             Vector2 Cpp = getSecondDerivativeAt(t);
 
-            Vector2 r(C.x - q.x, C.y - q.y); // (Point - Point) as Vector
+            Vector2 r(C.x - q.x, C.y - q.y);
 
-            // g'(t) = 2 r·Cp  (drop factor 2)
             float g1 = r.getDotProductOf(Cp);
 
-            // g''(t) = 2( Cp·Cp + r·Cpp ) (drop factor 2)
             float g2 = Cp.getDotProductOf(Cp) + r.getDotProductOf(Cpp);
 
             if (std::fabs(g2) < 1e-6f) {
@@ -278,21 +245,16 @@ public:
     Line getTangentLineAt(float t) const {
         Point2  p = getPointAt(t);
         Vector2 d = getFirstDerivativeAt(t);
-
-        // If you want to guard degenerate tangents:
-        // if (d.getMagnitudeSquared() < 1e-12f) throw std::runtime_error("Tangent undefined at this t.");
-
-        return Line(p, d); // point + direction
+        return Line(p, d); 
     }
 
-    // Curvature at t (κ = 1/R)
     float getCurvatureAt(float t) const {
         Vector2 d1 = getFirstDerivativeAt(t);
         Vector2 d2 = getSecondDerivativeAt(t);
 
         float speed2 = d1.x*d1.x + d1.y*d1.y;
         if (speed2 < 1e-12f) {
-            return std::numeric_limits<float>::infinity(); // cusp / stationary point
+            return std::numeric_limits<float>::infinity();
         }
 
         float numer = std::fabs(d1.x * d2.y - d1.y * d2.x);
