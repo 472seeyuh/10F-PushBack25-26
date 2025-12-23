@@ -185,6 +185,7 @@ void opcontrol() {
 	double deadzone = 7.5; // deadzone for joystick input
 	bool r1_pressed = false;
 	bool r2_pressed = false;
+	bool x = false;
 	enum Color color = RED;
 	while (true) {
 		double fwd = controller.get_analog(ANALOG_LEFT_Y);
@@ -275,6 +276,26 @@ void opcontrol() {
 				park_cancel = true;
 			}
 		}
+		if (controller.get_digital_new_press(DIGITAL_X)) {
+			x = true;
+		}
+		if (x) {
+			
+			intake_top.move_velocity(-40);
+	
+			intake_middle.move_velocity(50);
+			intake_bottom.move_velocity(600);
+		}
+		if (controller.get_digital_new_release(DIGITAL_X) ){
+				x = false;
+		}
+		//if (controller.get_digital_new_release(DIGITAL_X)){
+		//	intake_top.move_velocity(0);
+		//	// intake_middle.move(-127);
+		//	// pros::delay(200);
+		//	intake_middle.move_velocity(0);
+		//	intake_bottom.move_velocity(0);
+		//}
 
 		// static bool is_scraper_down = false;
 		// if(controller.get_digital_new_press(DIGITAL_L1)) {
