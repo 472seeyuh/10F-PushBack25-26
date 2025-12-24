@@ -31,3 +31,4 @@ void tester();
 void move_intake();
 
 void left_auto();
+void right_auto();
