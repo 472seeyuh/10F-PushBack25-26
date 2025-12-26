@@ -37,7 +37,7 @@ pros::Rotation horizontal(4);
 // lemlib::TrackingWheel right_vertical_wheel(&right_vertical, 2.00, 2.935);
 // lemlib::TrackingWheel horizontal_wheel(&horizontal, 2.00, -4.246);
 lemlib::TrackingWheel vertical_wheel(&vertical, 2.75, -0.125);
-lemlib::TrackingWheel horizontal_wheel(&horizontal, 2.75, -4.25);
+lemlib::TrackingWheel horizontal_wheel(&horizontal, 2.75, -4.5);
 
 // instantiating odometery sensor object with tracking wheels and inertial sensor
 lemlib::OdomSensors odom_sensors(&vertical_wheel, // left vertical tracking wheel

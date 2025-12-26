@@ -72,7 +72,7 @@ void autonomous() {
 	// solo_awp();
 	// move_forward();
 	// solo_awp2();
-	right_auto();
+	left_auto();
 }
 
 // void color_sort_task() {
