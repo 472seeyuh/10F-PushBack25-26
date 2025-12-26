@@ -56,7 +56,7 @@ void autonomous() {
 	// left_elims();
 	// testing();
 	// pros::delay(10000000000000000000);
-	skills();
+	// skills();
 	// blue_left();
 	// right_elims();
 	// chassis.setPose(-48.72, -4.56, 90);
@@ -77,6 +77,8 @@ void autonomous() {
 	// solo_awp();
 	// move_forward();
 	// solo_awp2();
+	// left_auto();
+	tester();
 }
 
 // void color_sort_task() {

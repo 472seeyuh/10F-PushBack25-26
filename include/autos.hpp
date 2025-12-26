@@ -67,6 +67,7 @@ void move_forward();
 void solo_awp2();
 void skills();
 void left_auto();
+void right_auto();
 
 void red_right();
 void red_left();
