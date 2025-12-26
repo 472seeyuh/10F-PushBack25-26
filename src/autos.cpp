@@ -6,6 +6,7 @@
 #include "pros/misc.hpp"
 #include "autos.hpp"
 #include "pros/motors.h"
+#include "pros/optical.h"
 #include "testing/Primitives.hpp"
 
 
@@ -645,11 +646,11 @@ void blue_right() {
 
 void skills() {
 	chassis.setPose(0, 0, 270);
-
+	left_motors.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
+	right_motors.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
 	odom_lift.toggle();
 	pros::delay(250);
 	intake_bottom.move(127);
-	intake_middle.move(127);
 	// intake_top.move(127);
 	// chassis.moveToPoint(-10, 0, 500, {.maxSpeed=60});
 	// // chassis.waitUntilDone();
@@ -665,24 +666,113 @@ void skills() {
 
 	// // pros::delay(1500);
 	chassis.moveToPoint(10, 0, 1000, {.forwards=false});
-	while (front_distance.get_distance() < 340) {
+	while (front_distance.get_distance() < 550) {
 		pros::delay(10);
 	}
 	chassis.cancelMotion();
 	// float x = -72 + 7.5 + (front_distance.get_distance() / 25.4); // starting angle is 270
 	float theta = (90 - chassis.getPose().theta) * M_PI / 180;
-	float x = -72 - (front_distance.get_distance() * std::cos(theta) / 25.4) + (7.5 * std::cos(theta));
+	float x = -71 - (front_distance.get_distance() * std::cos(theta) / 25.4) + (7.5 * std::cos(theta));
 	// float y = (left_distance.get_distance() - right_distance.get_distance()) / 25.4;
 	float y = (left_distance.get_distance() - right_distance.get_distance()) * std::cos(theta) / 25.4;
 	odom_lift.toggle();
 	pros::delay(250);
 	chassis.setPose(x, y, chassis.getPose().theta);
+	chassis.moveToPoint(x-100, y, 1500, {.maxSpeed=30});
+	while (front_distance.get_distance() > 460) {
+		pros::delay(10);
+	}
+	chassis.cancelMotion();
+	y = (left_distance.get_distance() - right_distance.get_distance()) * std::cos(theta) / 25.4;
+	theta=270;
+	x=-47;
+	chassis.setPose(x, y, theta);
+	pros::delay(250);
+	chassis.moveToPoint(-22.278, y, 500, {.forwards=false});
+	chassis.waitUntilDone(); 
+	chassis.turnToHeading(0, 500);
+	chassis.waitUntilDone();
+	chassis.moveToPoint(-22.278, 18.876, 500, {.maxSpeed=80});
+	chassis.waitUntilDone();
+	pros::delay(250);
+	chassis.turnToHeading(315, 500);
+	chassis.waitUntilDone();
+	chassis.moveToPoint(0, 0, 1000, {.forwards=false, .maxSpeed=40});
+	chassis.waitUntilDone();
+	intake_middle.move_velocity(-600);
+	intake_bottom.move_velocity(-600);
+	intake_top.move_velocity(-600);
+	pros::delay(325);
+	intake_top.move_velocity(-40);
+	intake_middle.move_velocity(50);
+	intake_bottom.move_velocity(600);
+	pros::delay(4500);
+	chassis.moveToPoint(-49.683, 49.781, 2000, {.maxSpeed=80});
+	chassis.waitUntilDone();
+	chassis.turnToHeading(270, 500);
+	chassis.waitUntilDone();
+	intake_top.move_velocity(600);
+	intake_middle.move_velocity(600);
+	scraper.extend();
+	pros::delay(100);
+	chassis.moveToPoint(-60.132, 47.331, 1000, {.maxSpeed=40});
+	while (front_distance.get_distance() > 100) {
+		pros::delay(10);
+	}
+	chassis.cancelMotion();
+	pros::delay(3000);
+	chassis.moveToPoint(-46.73, 47.331, 500, {.forwards=false});
+	chassis.waitUntilDone();
+	chassis.turnToHeading(245, 500);
+	chassis.waitUntilDone();
+	chassis.moveToPoint(-30.39, 61.812, 500, {.forwards=false});
+	chassis.waitUntilDone();
+	chassis.turnToHeading(270, 500);
+	chassis.waitUntilDone();
+	theta = (90 - chassis.getPose().theta) * M_PI / 180;
+	y = 71 + (right_distance.get_distance() * std::cos(theta)/ 25.4) + (4 * std::cos(theta));
+	chassis.setPose(chassis.getPose().x, y, chassis.getPose().theta);
+	descore.extend();
+	scraper.retract();
+	chassis.moveToPoint(31.891, y, 2000, {.forwards=false});
+	chassis.waitUntilDone();
+	chassis.moveToPoint(40, 48.25, 1250, {.forwards=false});
+	chassis.turnToHeading(90, 500);
+	chassis.moveToPoint(25.577, 47.475, 1000, {.forwards=false});
+	chassis.waitUntilDone();
+	hood.extend();
+	intake_top.move_velocity(600);
+	pros::delay(100);
+	intake_middle.move_velocity(600);
+	pros::delay(100);
+	intake_bottom.move_velocity(600);
+	scraper.extend();
+	pros::delay(800);
+	chassis.moveToPoint(65.671, 46.023, 2000, {.maxSpeed=40});
+	while (front_distance.get_distance() > 100) {
+		pros::delay(10);
+	}
+	chassis.cancelMotion();
+	hood.retract();
+	pros::delay(3000);
+	chassis.moveToPoint(25.577, 47.475, 750, {.forwards=false});
+	chassis.waitUntilDone();
+	hood.extend();
 
+	/* chassis.moveToPoint(38.649, 60.717, 1000, {.forwards=false});
+	chassis.waitUntilDone();
+	scraper.retract();
+	chassis.swingToHeading(90, DriveSide::LEFT, 500);
+	chassis.waitUntilDone();
+	hood.extend();
+	intake_bottom.move_velocity(600);
+	intake_middle.move_velocity(600);
+	intake_top.move_velocity(600); */
 	// pros::delay(1000000000);
 	// intake_bottom.move(127);
 	// intake_middle.move(127);
 	// intake_top.move(127);
-	chassis.turnToPoint(-22, 21, 750);
+	/*chassis.turnToPoint(-22, 21, 750);
 	chassis.moveToPoint(-22, 21, 1500);
 	// pros::delay(1000000000);
 
@@ -838,7 +928,7 @@ void skills() {
 	// chassis.waitUntilDone();
 	// odom_lift.toggle();
 	// chassis.moveToPose(63.5, -77, 180, 1100);
-	// intake_bottom.move(-127);
+	// intake_bottom.move(-127);*/
 }
 
 void move_intake(int voltage) {

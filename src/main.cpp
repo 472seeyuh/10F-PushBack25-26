@@ -56,12 +56,12 @@ void autonomous() {
 	// left_elims();
 	// testing();
 	// pros::delay(10000000000000000000);
-	skills();
+	//skills();
 	// blue_left();
 	// right_elims();
 	// chassis.setPose(-48.72, -4.56, 90);
-    // chassis.turnToHeading(90, 100000);
-	// chassis.waitUntilDone();
+    //chassis.turnToHeading(90, 100000);
+	//chassis.waitUntilDone();
 	// pros::delay(5000);
 	// chassis.turnToHeading(0, 100000);
 	// chassis.waitUntilDone();
@@ -73,7 +73,7 @@ void autonomous() {
 	// pros::delay(2000000000);
 	// testing();
 	// blue_left();
-	// skills();
+	skills();
 	// solo_awp();
 	// move_forward();
 	// solo_awp2();
@@ -180,7 +180,6 @@ void park_macro() {
 
 pros::Controller controller(pros::E_CONTROLLER_MASTER);
 
-
 void opcontrol() {
 	// pros::Task colorTask(color_sort_task);
 
@@ -191,6 +190,8 @@ void opcontrol() {
 	bool r1_pressed = false;
 	bool r2_pressed = false;
 	enum Color color = RED;
+	
+	bool x=false;
 	while (true) {
 		double fwd = controller.get_analog(ANALOG_LEFT_Y);
         // double turn = pow(controller.get_analog(ANALOG_RIGHT_X), 3) / 10000;
@@ -281,6 +282,19 @@ void opcontrol() {
 				park_cancel = true;
 			}
 		}
+		if (controller.get_digital_new_press(DIGITAL_X)) {
+            x = true;
+        }
+        if (x) {
+
+            intake_top.move_velocity(-50);
+
+            intake_middle.move_velocity(50);
+            intake_bottom.move_velocity(600);
+        }
+		if (controller.get_digital_new_release(DIGITAL_X) ){
+                x = false;
+        }
 
 		// static bool is_scraper_down = false;
 		// if(controller.get_digital_new_press(DIGITAL_L1)) {

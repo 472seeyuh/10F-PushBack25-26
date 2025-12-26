@@ -91,7 +91,7 @@ lemlib::ControllerSettings lateral_controller(  8, // proportional gain (kP)
 //                                              500, // large error range timeout, in milliseconds
 //                                              50 // maximum acceleration (slew)
 // );
-lemlib::ControllerSettings angular_controller(  3, // proportional gain (kP)
+lemlib::ControllerSettings angular_controller(  3.2, // proportional gain (kP)
                                                 0, // integral gain (kI)
                                                 22, // derivative gain (kD)
                                                 3, // anti windup
