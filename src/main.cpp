@@ -73,7 +73,7 @@ void autonomous() {
 	// pros::delay(2000000000);
 	// testing();
 	// blue_left();
-	skills();
+	move_forward();
 	// solo_awp();
 	// move_forward();
 	// solo_awp2();
