@@ -35,6 +35,11 @@ void waitUntilBlue(uint32_t timeout_ms = 5000) {
 
         pros::delay(10);
     }
+
+	// follow({
+	// 	{{0, 0}, {1, 0}},
+	// 	{{5, 5}, {6, 5}}
+	// }, 5000);
 }
 
 void blue_left() {
@@ -647,7 +652,7 @@ void skills() {
 	chassis.setPose(0, 0, 270);
 
 	odom_lift.toggle();
-	pros::delay(250);
+	pros::delay(500);
 	intake_bottom.move(127);
 	intake_middle.move(127);
 	// intake_top.move(127);
@@ -662,55 +667,86 @@ void skills() {
 	// 	descore.extend();
 	// 	// controller.rumble("---");
 	// }
-
+	chassis.setBrakeMode(pros::E_MOTOR_BRAKE_HOLD);
 	// // pros::delay(1500);
 	chassis.moveToPoint(10, 0, 1000, {.forwards=false});
-	while (front_distance.get_distance() < 340) {
+	float theta = (90 - chassis.getPose().theta - 180) * M_PI / 180;
+	while (chassis.isInMotion() && front_distance.get_distance() * std::cos(theta) < 550) {
 		pros::delay(10);
+		theta = (90 - chassis.getPose().theta - 180) * M_PI / 180;
 	}
 	chassis.cancelMotion();
-	// float x = -72 + 7.5 + (front_distance.get_distance() / 25.4); // starting angle is 270
-	float theta = (90 - chassis.getPose().theta) * M_PI / 180;
-	float x = -72 - (front_distance.get_distance() * std::cos(theta) / 25.4) + (7.5 * std::cos(theta));
-	// float y = (left_distance.get_distance() - right_distance.get_distance()) / 25.4;
-	float y = (left_distance.get_distance() - right_distance.get_distance()) * std::cos(theta) / 25.4;
 	odom_lift.toggle();
-	pros::delay(250);
-	chassis.setPose(x, y, chassis.getPose().theta);
+	pros::delay(400);
+	chassis.turnToHeading(270, 500);
+	chassis.waitUntilDone();
+	// chassis.moveToPoint(-100, chassis.getPose().y, 1000, {.maxSpeed=30});
+	// while (chassis.isInMotion() && front_distance.get_distance() > 460) {
+	// 	pros::delay(10);
+	// }
+	// chassis.cancelMotion();
+	// chassis.waitUntilDone();
+	// chassis.moveToPoint(-20, chassis.getPose().y, 1000, {.maxSpeed=25});
+	// // while (chassis.isInMotion() && front_distance.get_distance() > 460) {
+	// // 	pros::delay(10);
+	// // }
+	// chassis.cancelMotion();
+	// chassis.waitUntilDone();
+	// float dist = front_distance.get_distance();
+	// if (dist > 458 && dist < 462) {
+	// 	chassis.setPose(chassis.getPose().x, chassis.getPose().y, 270);
+	// 	descore.extend();
+	// }
+	// pros::delay(500);
+	// float x = -72 + 7.5 + (front_distance.get_distance() / 25.4); // starting angle is 270
+	
+	theta = (90 - chassis.getPose().theta) * M_PI / 180;
+	float x = -71 - ((front_distance.get_distance()) * std::cos(theta) / 25.4) - (6.5 * std::cos(theta));
 
-	// pros::delay(1000000000);
+	// float x = -71 - ((front_distance.get_distance() - 6.25 * std::tan(theta + M_PI)) * std::cos(theta) / 25.4) - (6.5 * std::cos(theta));
+
+
+	
+	// float y = (left_distance.get_distance() - right_distance.get_distance()) / 25.4;
+	float y = (left_distance.get_distance() - right_distance.get_distance()) * std::cos(theta + M_PI) / 25.4;
+	chassis.setPose(x, y, chassis.getPose().theta); //first reset
+	chassis.setBrakeMode(pros::E_MOTOR_BRAKE_COAST);
+		// pros::delay(10000000000000000);
+
+	// Point2 current(x, y);
+	// Point2 target()
+	// pros::delay(100000000000);
 	// intake_bottom.move(127);
 	// intake_middle.move(127);
 	// intake_top.move(127);
-	chassis.turnToPoint(-22, 21, 750);
-	chassis.moveToPoint(-22, 21, 1500);
-	// pros::delay(1000000000);
-
-	chassis.moveToPoint(-21.5, 21.5, 500, {.forwards=false});
-	chassis.turnToHeading(315, 500);
-
-	chassis.moveToPoint(-13, 12.3, 1500, {.forwards=false});
-	// pros::delay(1000000000);
-
+	chassis.moveToPoint(-28, 0, 1250, {.forwards=false});
+	chassis.turnToPoint(-20, 18, 500);
+	chassis.moveToPoint(-20, 18, 1250);
+	// chassis.turnToHeading(345, 300);
+	chassis.moveToPose(-11, 9, 315, 2000, {.forwards=false});
 	chassis.waitUntilDone();
+	// pros::delay(100000000000);
 	intake_bottom.move(-127);
 	intake_middle.move(-127);
+	intake_top.move(-127);
 	pros::delay(500);
-	intake_top.move_velocity(-50);
-	intake_middle.move_velocity(50);
-	intake_bottom.move_velocity(600);
-	pros::delay(3500); //make 4 seconds	
+	intake_top.move(-127);
+	intake_middle.move(127);
+	intake_bottom.move(127);
+	pros::delay(5100); //make 4 seconds	
 	// intake_bottom.move(127);
 	// intake_middle.move(127);
+	
+	// pros::delay(10000000000);
+	chassis.moveToPoint(-43, 46.5, 1500); // first matchloader
+	chassis.waitUntilDone();
 	intake_middle.move(127);
 	intake_bottom.move(127);
 	intake_top.move(127);
-	chassis.moveToPoint(-43, 48.3, 1500); // first matchloader
-	chassis.waitUntilDone();
 	scraper.extend();
 	chassis.turnToHeading(270, 750);
-	chassis.moveToPoint(-62, 48.3, 1250, {.maxSpeed=80});
-	pros::delay(2200);
+	chassis.moveToPoint(-60, 46.9, 4000, {.maxSpeed=60});
+	// pros::delay(2500);
 
 	// follow({
 	// 	{-53, 48.5}, // P0
@@ -720,56 +756,70 @@ void skills() {
 	// }, 5000, {.forwards=false});
 
 	// pros::delay(10000000000000000);
-	chassis.moveToPoint(-39, 62, 1000, {.forwards=false});
+	chassis.moveToPoint(-30, 63, 1250, {.forwards=false});
 	chassis.waitUntilDone();
 	scraper.retract();
 	chassis.turnToHeading(270, 500);
 	chassis.waitUntilDone();
 	theta = (90 - chassis.getPose().theta) * M_PI / 180;
-	y = 72 + (right_distance.get_distance() * std::cos(theta)/ 25.4) - (4 * std::cos(theta));
-	chassis.setPose(chassis.getPose().x, y, chassis.getPose().theta);
+	x = -71 - (front_distance.get_distance() * std::cos(theta) / 25.4) - (6.5 * std::cos(theta));
+	// x = -71 - ((front_distance.get_distance() - 6.25 * std::tan(theta + M_PI)) * std::cos(theta) / 25.4) - (6.5 * std::cos(theta));
+
+	// x = 72 - (front_distance.get_distance() * std::cos(theta) / 25.4) - (7.5 * std::cos(theta));
+	y = 71 + (right_distance.get_distance() * std::cos(theta) / 25.4) + (4.5 * std::cos(theta)); // second reset
+	chassis.setPose(x, y, chassis.getPose().theta);
+	// pros::delay(10000000000000);
 	// follow({
 	// 	{-36, 62}, // P0
 	// 	{-0, 61.2},  // T0
 	// 	{40, 49}, // P1
 	// 	{40, 9.6}  // T1
 	// }, 5000, {.forwards=false});
-	// pros::delay(100000000000000);
+	descore.extend();
 	chassis.moveToPoint(33, 62, 2000, {.forwards=false});
+	chassis.waitUntilDone();
 	// chassis.turnToHeading(135, 1000);
-	chassis.moveToPoint(40, 48.25, 1250, {.forwards=false});
+	chassis.moveToPoint(40, 48, 1250, {.forwards=false});
 	chassis.turnToHeading(90, 500);
 	chassis.moveToPoint(25, 47.5, 1000, {.forwards=false});
 	chassis.waitUntilDone();
 	hood.extend();
 	scraper.extend();
 	pros::delay(2000);
+	descore.retract();
+	chassis.moveToPoint(60, 46.75, 4000, {.maxSpeed=60});
+	chassis.waitUntil(10);
 	hood.retract();
-	chassis.moveToPoint(62, 47.5, 2500, {.maxSpeed=60});
-	pros::delay(3000);
-	chassis.moveToPoint(25, 47.5, 1750, {.forwards=false});
+
+	chassis.waitUntilDone();
+	// pros::delay(2500);
+	chassis.moveToPoint(25, 47.5, 2000, {.forwards=false});
 	chassis.waitUntil(20);
 	hood.extend();
 	scraper.retract();
 	pros::delay(2000);
+	chassis.turnToPoint(40, -46.45, 750);
+	chassis.waitUntilDone();
 	hood.retract();
-	chassis.turnToPoint(40, -47.5, 750);
-	chassis.moveToPoint(40, -47.5, 3000);
+	chassis.moveToPoint(40, -46.45, 3000);
 	chassis.waitUntilDone();
 	scraper.extend();
 	chassis.turnToHeading(90, 750);
-	chassis.moveToPoint(62, -47.5, 2000);
-
+	chassis.moveToPoint(60, -47.45, 4000, {.maxSpeed=60});
+	// pros::delay(2200);
 	//second long goal
-	chassis.moveToPoint(39, -64, 1000, {.forwards=false});
+	chassis.moveToPoint(25, -64, 1250, {.forwards=false});
 	chassis.waitUntilDone();
 	scraper.retract();
 	descore.extend();
-	chassis.turnToHeading(85, 500);
+	chassis.turnToHeading(90, 500);
+	chassis.waitUntilDone();
 	theta = (90 - chassis.getPose().theta) * M_PI / 180;
-	y = -72 + (right_distance.get_distance() * std::cos(theta)/ 25.4) + (4 * std::cos(theta));
-	chassis.setPose(chassis.getPose().x, y, chassis.getPose().theta);
-
+	x = 71 - (front_distance.get_distance() * std::cos(theta) / 25.4) - (6.5 * std::cos(theta));
+	// x = 71 - ((front_distance.get_distance() - 6.25 * std::tan(theta + M_PI)) * std::cos(theta) / 25.4) - (6.5 * std::cos(theta));
+	y = -71 + (right_distance.get_distance() * std::cos(theta) / 25.4) + (4.5 * std::cos(theta)); // third reset
+	chassis.setPose(x, y, chassis.getPose().theta);
+	descore.extend();
 	// follow({
 	// 	{-36, 62}, // P0
 	// 	{-0, 61.2},  // T0
@@ -777,32 +827,38 @@ void skills() {
 	// 	{40, 9.6}  // T1
 	// }, 5000, {.forwards=false});
 	// pros::delay(100000000000000);
-	chassis.moveToPoint(-33, -63, 2000, {.forwards=false});
+	chassis.moveToPoint(-35, -62.5, 2250, {.forwards=false});
 	// chassis.turnToHeading(135, 1000);
-	chassis.moveToPoint(-40, -47.5, 1000, {.forwards=false});
+	chassis.moveToPoint(-43, -48, 1250, {.forwards=false});
 	chassis.turnToHeading(270, 500);
-	chassis.moveToPoint(-27, -47.5, 1000, {.forwards=false});
+	chassis.moveToPoint(-25, -47.5, 1000, {.forwards=false});
 	chassis.waitUntilDone();
 	hood.extend();
 	scraper.extend();
 	pros::delay(2000);
+	descore.retract();
+	chassis.moveToPoint(-60, -46.5, 4000, {.maxSpeed=60});
+	chassis.waitUntil(10);
 	hood.retract();
-	chassis.moveToPoint(-62, -47.5, 2500, {.maxSpeed=60});
-	pros::delay(3000);
-	chassis.moveToPoint(-27, -47.5, 1750, {.forwards=false});
+	chassis.waitUntilDone();
+	// pros::delay(3000);
+	chassis.moveToPoint(-25, -47.5, 1750, {.forwards=false});
 	chassis.waitUntil(20);
 	hood.extend();
 	scraper.retract();
 	pros::delay(2000);
-	hood.retract();
 
 	//park
-	chassis.moveToPoint(-66, -22, 1500);
-	chassis.turnToHeading(340, 500);
+	chassis.moveToPoint(-62, -22, 1250);
+	chassis.waitUntilDone();
+	hood.retract();
+	// pros::delay(7500);
+
+	chassis.turnToHeading(340, 300);
 	chassis.waitUntilDone();
 	intake_bottom.move(-127);
 	odom_lift.toggle();
-	chassis.moveToPoint(-70, 22, 800);
+	chassis.moveToPoint(-70, 22, 900);
 
 	// chassis.setPose(44.5, 8, 0);
     // //lower scraper
@@ -991,22 +1047,27 @@ void solo_awp() {
 	// chassis.moveToPoint(46.239, 47.5, 10000050);
 	// pros::delay(5000000);
 
-	chassis.moveToPoint(46.239, 46.8, 1250);
+	chassis.moveToPoint(46.239, 46.85, 1250);
 	intake_top.move(127);
 	intake_middle.move(127);
 	intake_bottom.move(127);
 	scraper.extend();
+
+	// chassis.waitUntilDone();
 	// chassis.waitUntilDone();
 	// pros::delay(5000);
 	// pros::delay(10000000000000);
 	chassis.turnToHeading(90, 500);
+
 	// pros::delay(1000000);
 	// pros::delay(5000);
-	chassis.moveToPoint(62, 48.5, 1250, {.maxSpeed=80});
+	chassis.moveToPoint(60, 48.5, 1000, {.maxSpeed=80});
 	chassis.waitUntilDone();
+	pros::delay(250);
+
 	// pros::delay(5000);
 	// chassis.setBrakeMode(pros::E_MOTOR_BRAKE_HOLD);
-	chassis.moveToPoint(20, 49.5, 1750, {.forwards=false, .maxSpeed=80});
+	chassis.moveToPoint(28, 49, 1750, {.forwards=false, .maxSpeed=80});
 	chassis.waitUntil(20);
 	hood.extend();
 	scraper.retract();
@@ -1014,27 +1075,40 @@ void solo_awp() {
 	// pros::delay(100000000);
 
 	// waitUntilRed(2000);
-	hood.retract();
+	// intake_top.move(0);
 	// chassis.setBrakeMode(pros::E_MOTOR_BRAKE_COAST);
 	// chassis.setPose(29.7, 49, 90);
-	chassis.turnToPoint(23, 25, 600, {.earlyExitRange=15});
+	// chassis.turnToHeading(202, 500);
+	// chassis.turnToPoint(27.3, 29.4, 600, {.earlyExitRange=15});
 	// chassis.turnToHeading(200, 1000, {.maxSpeed=75});
 
 	// chassis.swingToHeading(200, lemlib::DriveSide::RIGHT, 1000, {.maxSpeed=80});
 	// chassis.moveToPose(22.7, 15.5, 180, 1800);
-	chassis.moveToPose(23, -5, 180, 750);
-	while (chassis.isInMotion() && chassis.getPose().y > 28) {
+	chassis.swingToPoint(21, 24.5, lemlib::DriveSide::RIGHT, 750);
+	chassis.moveToPoint(21, 24.5, 750);
+
+
+	while (chassis.isInMotion() && chassis.getPose().y > 32) {
         pros::delay(10);
     }
 	scraper.extend();
-	chassis.cancelMotion();
+	// pros::delay(10000000000);
+
+	// chassis.cancelMotion();
+	chassis.waitUntilDone();
+	// scraper.extend();
+	hood.retract();
+
+
 	// chassis.waitUntilDone();
 	// scraper.extend();
 	chassis.turnToHeading(180, 275, {.earlyExitRange=5});
 	chassis.waitUntilDone();
 	scraper.retract();
-	chassis.moveToPoint(23, -18.5, 1500);
-	while (chassis.isInMotion() && chassis.getPose().y > -10) {
+	// pros::delay(10000000000);
+
+	chassis.moveToPoint(20, -21, 1500);
+	while (chassis.isInMotion() && chassis.getPose().y > -9.25) {
         pros::delay(10);
     }
 	scraper.extend();
@@ -1047,23 +1121,42 @@ void solo_awp() {
 	// pros::delay(1000000000);
 
 	chassis.turnToHeading(135, 300, {.earlyExitRange=5});
-	chassis.moveToPoint(11.8, -9, 800, {.forwards=false});
+	// pros::delay(1000000000);
+	chassis.moveToPoint(10.8, -10.6, 1000, {.forwards=false});
 
 	chassis.waitUntilDone();
 	// pros::delay(1000000000000);
 	// chassis.setPose(11, -9, 135);
 	// chassis.moveToPose(11, -9.75, 135, 3000, {.forwards=false});
-	intake_top.move(-60);
-	pros::delay(750);
+	intake_top.move(-127);
+	intake_middle.move(-127);
+	intake_bottom.move(-127);
+	pros::delay(250);
+	intake_middle.move(127);
+	intake_bottom.move(0);
+	pros::delay(500);
+	// intake_middle.move(-60);
+	// intake_bottom.move(-60);
+	// intake_top.move(-60);
+	// pros::delay(1000000000000);
+	// scraper.retract();
+	chassis.moveToPoint(43, -47.75, 1500);
+	// intake_group.move(-90);
+	intake_middle.move_relative(-90, 100);
+	intake_bottom.move(80);
+	chassis.waitUntilDone();
 	intake_top.move(127);
-	scraper.retract();
-	chassis.moveToPoint(47, -47, 1600);
+	intake_middle.move(127);
+	intake_bottom.move(127);
+
 	// pros::delay(10000000000);
 	chassis.waitUntilDone();
-	scraper.extend();
+	// scraper.extend();
 	chassis.turnToHeading(90, 275);
-	chassis.moveToPoint(64, -47, 1250, {.maxSpeed=80});
-	chassis.moveToPoint(20, -47, 1750, {.forwards=false, .maxSpeed=80});
+	chassis.moveToPoint(60, -48, 1000, {.maxSpeed=70});
+	chassis.waitUntilDone();
+	pros::delay(250);
+	chassis.moveToPoint(24, -48, 1750, {.forwards=false, .maxSpeed=80});
 	chassis.waitUntil(20);
 	hood.extend();
 }

@@ -136,6 +136,8 @@ pros::Motor intake_top(6, pros::MotorGearset::green);
 pros::Motor intake_middle(18, pros::MotorGearset::green);
 pros::Motor intake_bottom(17, pros::MotorGearset::blue);
 
+pros::MotorGroup intake_group({6, 18, 17});
+
 pros::adi::Pneumatics scraper('h', false);
 pros::adi::Pneumatics hood('f', false);
 pros::adi::Pneumatics descore('e', false);

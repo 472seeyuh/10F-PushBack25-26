@@ -42,7 +42,8 @@ extern lemlib::Chassis chassis;
 extern pros::Motor intake_top;
 extern pros::Motor intake_middle;
 extern pros::Motor intake_bottom;
-extern pros::v5::MotorGroup intake;
+extern pros::v5::MotorGroup intake_group;
+
 
 extern pros::adi::Pneumatics scraper;
 extern pros::adi::Pneumatics hood;

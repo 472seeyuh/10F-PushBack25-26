@@ -13,6 +13,7 @@ struct Params {
     float kEpsilon = 1e-6;
 };
 
+
 class Vector2 {
 public:
     float x, y;
@@ -139,6 +140,15 @@ public:
     }
 };
 
+struct Knot2 {
+    Point2 position;
+    Point2 velocityEndpoint;
+    Knot2(const Point2& position, const Point2& velocityEndpoint) {
+        this->position = position;
+        this->velocityEndpoint = velocityEndpoint;
+    }
+};
+
 class QuinticHermiteSpline {
 public:
     Point2 p0, p1;
@@ -150,6 +160,9 @@ public:
         this->v0 = v0Endpoint - p0;
         this->v1 = v1Endpoint - p1; 
     }
+
+    QuinticHermiteSpline(const Knot2& k0, const Knot2& k1) : 
+        QuinticHermiteSpline(k0.position, k0.velocityEndpoint, k1.position, k1.velocityEndpoint) {}
 
     Point2 getPointAt(float t) const {
         float t2 = t*t, t3 = t2*t, t4 = t3*t, t5 = t4*t;
