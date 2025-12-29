@@ -57,7 +57,8 @@ extern pros::adi::Pneumatics middle_descore;
 extern pros::Distance left_distance;
 extern pros::Distance right_distance;
 extern pros::Distance front_distance;
-
+extern pros::Distance front_distance_right;
+extern pros::MotorGroup entire;
 // sensors
 extern pros::Distance park;
 extern pros::Optical color_sort;

@@ -8,8 +8,8 @@
 #include "pros/optical.hpp"
 
 // drivetrain motors
-pros::MotorGroup left_motors({-10, -8, -20}, pros::MotorGearset::blue);
-pros::MotorGroup right_motors({9, 7, 19}, pros::MotorGearset::blue);
+pros::MotorGroup left_motors({-10, -8, -20}, pros::MotorGearset::blue, pros::v5::MotorUnits::deg);
+pros::MotorGroup right_motors({9, 7, 19}, pros::MotorGearset::blue, pros::v5::MotorUnits::deg);
 
 // instantiating drivetrain object with previous motors and other measurements
 lemlib::Drivetrain drivetrain(&left_motors, // left motors
@@ -19,6 +19,7 @@ lemlib::Drivetrain drivetrain(&left_motors, // left motors
                               450, // drivetrain rpm 450
                               2 // 2 for now
 );
+
 
 // V5 inertial sensor
 pros::Imu imu(2);
@@ -151,4 +152,5 @@ pros::Distance park(12);
 pros::Distance left_distance(3);
 pros::Distance right_distance(14);
 pros::Distance front_distance(16);
+pros::Distance front_distance_right(21);
 pros::Optical color_sort(13);

@@ -53,6 +53,24 @@ void autonomous() {
 	// chassis.turnToHeading(0, 4000, {.direction=lemlib::AngularDirection::CW_CLOCKWISE});
 	// pros::delay(10000000);
 	// solo_awp();
+	// pros::delay(100000000000);
+	// scraper.extend();
+	// intake_bottom.move(-127);
+	// pros::delay(50);
+	// intake_middle.move(-127);
+	// pros::delay(50);
+	// intake_top.move(-127);
+	// pros::delay(250);
+	// // intake_bottom.move(127);
+	// // intake_middle.move(127);
+	// // // intake_top.move(-127);
+	// // pros::delay(250);
+	// intake_top.move_velocity(-65);
+	// intake_middle.move_velocity(75);
+	// intake_bottom.move_velocity(600);
+	// pros::delay(3750); //make 4 seconds	
+	// intake_top.move(0);
+	// pros::delay(100000000000000000);
 	skills();
 	// left_elims();
 	// testing();
@@ -155,10 +173,10 @@ void autonomous() {
 void park_macro() {
     parking = true;
     park_cancel = false;
-    while (park.get() > 30 && !park_cancel) {
-        intake_bottom.move_velocity(-600);
+    while (park.get() > 20 && !park_cancel) {
+        intake_bottom.move_velocity(-200);
         intake_middle.move_velocity(-200);
-        intake_top.move_velocity(-200);
+        intake_top.move_velocity(-600);
         pros::delay(10);
     }
     if (park_cancel) {
@@ -169,7 +187,7 @@ void park_macro() {
         parkTask = nullptr;
         return;
     }
-    pros::delay(202);
+    pros::delay(750);
     intake_bottom.brake();
     intake_middle.brake();
     intake_top.brake();
