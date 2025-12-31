@@ -73,14 +73,6 @@ void color_sort_task() {
     }
 }
 
-// bool redColorSort() {
-//     return g_redSeen;
-// }
-
-// bool blueColorSort() {
-//     return g_blueSeen;
-// }
-
 bool redColorSort() {
     static int lastSeenRed = 0;
     double hue = color_sort.get_hue();
@@ -104,24 +96,6 @@ bool blueColorSort() {
 
     return (pros::millis() - lastSeenBlue) < COLOR_HOLD_TIME_MS;
 }
-
-
-
-// void park_macro() {
-// 	parking = true;
-// 	while (park.get() > 30) {
-// 		intake_bottom.move_velocity(-600);
-// 		intake_middle.move_velocity(-200);
-// 		intake_top.move_velocity(-200);
-// 		pros::delay(10);
-// 	}
-// 	pros::delay(202); //162, 30
-// 	intake_bottom.brake();
-// 	intake_middle.brake();
-// 	intake_top.brake();
-// 	double_park.extend();
-// 	parking = false;
-// }
 
 void park_macro() {
     parking = true;
@@ -166,10 +140,9 @@ void opcontrol() {
 	bool r1_priming = false;
 	uint32_t r1_prime_start = 0;
 
-	bool x=false;
+	bool x = false;
 	while (true) {
 		double fwd = controller.get_analog(ANALOG_LEFT_Y);
-        // double turn = pow(controller.get_analog(ANALOG_RIGHT_X), 3) / 10000;
 		double turn = controller.get_analog(ANALOG_RIGHT_X);
         if (fabs(fwd) > deadzone || fabs(turn) > deadzone) {
 			left_motors.move(fwd + turn);
@@ -179,7 +152,6 @@ void opcontrol() {
 			right_motors.brake();
         }
 
-		// other motor actions soon
 		if (controller.get_digital_new_press(DIGITAL_R1)) {
 			r1_pressed = true;
 			if (hood.is_extended() && color_sort_on) {
@@ -230,9 +202,6 @@ void opcontrol() {
 					}
 				}
 			}
-	        // intake_top.move_velocity(600);
-            // intake_middle.move_velocity(600);
-            // intake_bottom.move_velocity(600);
         } else if (r2_pressed) {
 			intake_top.move_velocity(-600);
 			intake_middle.move_velocity(-600);
@@ -240,11 +209,7 @@ void opcontrol() {
 		}
 		if (r1_pressed && r2_pressed) {
 			if (r2_pressed) r1_priming = false;
-
 			intake_top.move_velocity(-600);
-			// intake_top.move_velocity(-50);
-			// intake_middle.move(-127);
-			// pros::delay(200);
 			intake_middle.move_velocity(600);
 			intake_bottom.move_velocity(600);
 		}
@@ -253,34 +218,25 @@ void opcontrol() {
 			r1_pressed = false;
 			r1_priming = false;
 		}
-		if (controller.get_digital_new_release(DIGITAL_R2)) {
-			r2_pressed = false;
-		}
+		if (controller.get_digital_new_release(DIGITAL_R2)) r2_pressed = false;
+
 		if (!r1_pressed && !r2_pressed && !parking) {
 			intake_top.brake();
 			intake_middle.brake();
 			intake_bottom.brake();
 		}
 
-		if (controller.get_digital_new_press(DIGITAL_L1)) {
-			scraper.toggle();
-		}
-		if (controller.get_digital_new_press(DIGITAL_L2)) {
-			descore.toggle();
-		}
-		if (controller.get_digital_new_press(DIGITAL_A)) {
-			hood.toggle();
-		}
-		if (controller.get_digital_new_press(DIGITAL_UP)) {
-			middle_descore.toggle();
-		}
-		if (controller.get_digital_new_press(DIGITAL_B)) {
-			odom_lift.toggle();
-		}
+		if (controller.get_digital_new_press(DIGITAL_L1)) scraper.toggle();
+		if (controller.get_digital_new_press(DIGITAL_L2)) descore.toggle();
+		if (controller.get_digital_new_press(DIGITAL_A)) hood.toggle();
+		if (controller.get_digital_new_press(DIGITAL_UP)) middle_descore.toggle();
+		if (controller.get_digital_new_press(DIGITAL_B)) odom_lift.toggle();
+
 		// if (controller.get_digital_new_press(DIGITAL_DOWN)) {
 		// 	pros::Task park(park_macro);
 		// 	// double_park.toggle();
 		// }
+
 		if (controller.get_digital_new_press(DIGITAL_DOWN)) {
 			if (!parking) {
 				park_cancel = false;
@@ -289,45 +245,16 @@ void opcontrol() {
 				park_cancel = true;
 			}
 		}
-		if (controller.get_digital_new_press(DIGITAL_X)) {
-            x = true;
-        }
+
+		if (controller.get_digital_new_press(DIGITAL_X)) x = true;
+		if (controller.get_digital_new_release(DIGITAL_X)) x = false;
+
         if (x) {
-
             intake_top.move_velocity(-50);
-
             intake_middle.move_velocity(50);
             intake_bottom.move_velocity(600);
         }
-		if (controller.get_digital_new_release(DIGITAL_X) ){
-			x = false;
-        }
 
-
-		// if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_LEFT)) {
-		// 	autonomous();
-		// 	break;
-		// }
-		// static bool is_scraper_down = false;
-		// if(controller.get_digital_new_press(DIGITAL_L1)) {
-		// 	is_scraper_down = !is_scraper_down;
-		// 	scraper.set_value(is_scraper_down);
-		// }
-		// static bool is_hood_down=false;
-		// if(controller.get_digital_new_press(DIGITAL_A)) {
-		// 	is_hood_down = !is_hood_down;
-		// 	hood.set_value(is_hood_down);
-		// }
-		// static bool is_descore_right_closed=false;
-		// if(controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_RIGHT)) {
-		// 	is_descore_right_closed = !is_descore_right_closed;
-		// 	descoreRight.set_value(is_descore_right_closed);
-		// }
-		// static bool is_descore_left_closed=false;
-		// if(controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_LEFT)) {
-		// 	is_descore_left_closed = !is_descore_left_closed;
-		// 	descoreLeft.set_value(is_descore_left_closed);
-		// }
 		pros::delay(10);
 	}
 }
