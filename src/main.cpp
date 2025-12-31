@@ -47,55 +47,8 @@ void disabled() {}
 void competition_initialize() {}
 
 void autonomous() { 
-	// chassis.setPose(0, 0, 0);
-	// chassis.moveToPoint(0, 30, 100000000);
-	// chassis.setPose(0, 0, 0);
-	// chassis.turnToHeading(30, 5000);
-	// chassis.turnToHeading(0, 4000, {.direction=lemlib::AngularDirection::CW_CLOCKWISE});
-	// pros::delay(10000000);
-	// solo_awp();
-	// pros::delay(100000000000);
-	// scraper.extend();
-	// intake_bottom.move(-127);
-	// pros::delay(50);
-	// intake_middle.move(-127);
-	// pros::delay(50);
-	// intake_top.move(-127);
-	// pros::delay(250);
-	// // intake_bottom.move(127);
-	// // intake_middle.move(127);
-	// // // intake_top.move(-127);
-	// // pros::delay(250);
-	// intake_top.move_velocity(-65);
-	// intake_middle.move_velocity(75);
-	// intake_bottom.move_velocity(600);
-	// pros::delay(3750); //make 4 seconds	
-	// intake_top.move(0);
-	// pros::delay(100000000000000000);
+	solo_awp_push();
 	// skills();
-	// solo_awp_push();
-	// move_forward();
-	// left_elims();
-	// testing();
-	// pros::delay(10000000000000000000);
-	//skills();
-	// blue_left();
-	// right_elims();
-	// chassis.setPose(-48.72, -4.56, 90);
-    //chassis.turnToHeading(90, 100000);
-	//chassis.waitUntilDone();
-	// pros::delay(5000);
-	// chassis.turnToHeading(0, 100000);
-	// chassis.waitUntilDone();
-	// blue_right();
-	// chassis.setPose(0, 0, 0);
-	// chassis.moveToPoint(0, 24, 100000);
-	// pros::delay(10000);
-	// chassis.turnToHeading(90, 2000);
-	// pros::delay(2000000000);
-	// testing();
-	// blue_left();
-	skills();
 	// solo_awp();
 	// move_forward();
 	// solo_awp2();
