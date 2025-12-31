@@ -12,6 +12,7 @@ extern lemlib::PID angularPID;
 extern void follow(const QuinticHermiteSpline& spline, int timeout, Params params = {});
 
 void right_elims();
+void solo_awp_push();
 void testing();
 void left_elims();
 

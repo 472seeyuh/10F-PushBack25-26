@@ -663,7 +663,7 @@ void skills() {
 	chassis.setBrakeMode(pros::E_MOTOR_BRAKE_HOLD);
 	int scraperTime = 3100;
 	float matchloader1 = 59;
-	float matchloader2 = 58.5;
+	float matchloader2 = 57.5;
 	float matchloader3 = 56;
 	float matchloader4 = 58;
 	int goalTime = 1450;
@@ -748,8 +748,8 @@ void skills() {
 	// intake_middle.move(127);
 	// intake_top.move(127);
 	chassis.moveToPoint(-24, 0, 1250, {.forwards=false});
-	chassis.turnToPoint(-20, 21, 500);
-	chassis.moveToPoint(-20, 21, 1250);
+	chassis.turnToPoint(-22, 21, 500);
+	chassis.moveToPoint(-22, 21, 1250);
 	// chassis.turnToHeading(345, 300);
 	chassis.moveToPose(-10.65, 10.75, 315, 2000, {.forwards=false});
 	chassis.waitUntilDone();
@@ -773,7 +773,7 @@ void skills() {
 	// intake_middle.move(127);
 	
 	// pros::delay(10000000000);
-	chassis.moveToPoint(-45, 47.5, 1500); // first matchloader
+	chassis.moveToPoint(-45, 47.45, 1500); // first matchloader
 	chassis.waitUntilDone();
 	intake_middle.move(127);
 	intake_bottom.move(127);
@@ -837,7 +837,7 @@ void skills() {
 	// chassis.moveToPoint(40, 62, 2000, {.forwards=false});
 	// chassis.waitUntilDone();
 	// chassis.turnToHeading(135, 1000);
-	chassis.moveToPoint(38, 49.3, 1200, {.forwards=false});
+	chassis.moveToPoint(38, 48.9, 1200, {.forwards=false});
 	chassis.turnToHeading(90, 500);
 	chassis.moveToPoint(25, 47.9, 1000, {.forwards=false});
 	chassis.waitUntilDone();
@@ -922,14 +922,14 @@ void skills() {
 	y = -71 + 7.5;
 	chassis.setPose(x, y, 180);
 	// chassis.turnToHeading(135, 1000);
-	chassis.moveToPoint(-38, -48.8, 1200, {.forwards=false});
+	chassis.moveToPoint(-38, -48.7, 1200, {.forwards=false});
 	chassis.turnToHeading(270, 500);
 	chassis.moveToPoint(-25, -47.8, 1000, {.forwards=false});
 	chassis.waitUntilDone();
 	hood.extend();
 	scraper.extend();
 	move_intake(-127);
-	pros::delay(50);
+	pros::delay(100);
 	move_intake(127);
 	pros::delay(goalTime);
 	// descore.retract();
@@ -947,7 +947,7 @@ void skills() {
 	// chassis.turnToHeading(270, 250);
 	// chassis.waitUntilDone();
 	// pros::delay(scraperTime);
-	chassis.moveToPoint(-25, -48, 1750, {.forwards=false});
+	chassis.moveToPoint(-25, -47.95, 1750, {.forwards=false});
 	chassis.waitUntil(20);
 	hood.extend();
 	scraper.retract();
@@ -1006,6 +1006,64 @@ void skills() {
 	// intake_bottom.move(-127);
 }
 
+
+void solo_awp_push() {
+    chassis.setPose(-47, -7.5, 0);
+
+    move_intake(127);
+    chassis.moveToPoint(-47, 5, 500);
+    chassis.waitUntilDone();
+    chassis.moveToPoint(-47, -46, 1400, {.forwards=false});
+    pros::delay(500);
+    scraper.extend();
+    chassis.waitUntilDone();
+    chassis.turnToHeading(270, 500);
+    chassis.waitUntilDone();
+    chassis.moveToPoint(-60, -46.25, 2000, {.maxSpeed=80});
+    chassis.waitUntilDone();
+    pros::delay(300);
+    chassis.moveToPoint(-30, -47, 1700, {.forwards=false, .maxSpeed=80});
+    pros::delay(750);
+    hood.extend();
+    move_intake(127);
+    scraper.retract();
+    chassis.waitUntilDone();
+    pros::delay(1000);
+
+    chassis.turnToPoint(-23.5, -22, 750);
+    chassis.waitUntilDone();
+    move_intake(-127, -127, 127);
+    chassis.moveToPoint(-23.5, -22, 1000);
+    pros::delay(400);
+    scraper.extend();
+    chassis.waitUntilDone();
+    pros::delay(300);
+    scraper.retract();
+	chassis.moveToPose(-11, -11.5, 315, 700);
+    // chassis.moveToPoint(-11, -11.5, 700);
+    chassis.waitUntilDone();
+    move_intake(-100);
+    pros::delay(1100);
+
+    chassis.moveToPoint(-24, -24, 800, {.forwards=false});
+    chassis.waitUntilDone();
+    chassis.turnToPoint(-20, 24, 300);
+    chassis.waitUntilDone();
+    move_intake(127);
+    hood.retract();
+    chassis.moveToPoint(-20, 24, 1700, {.maxSpeed=67});
+    pros::delay(1050);
+    scraper.extend();
+    chassis.waitUntilDone();
+    // pros::delay(300);
+    chassis.turnToHeading(315, 400);
+    chassis.waitUntilDone();
+    chassis.moveToPoint(-8.5, 12, 600, {.forwards=false});
+    pros::delay(400);
+    move_intake(-127);
+    chassis.waitUntilDone();
+    move_intake(-60, 60, 127);
+}
 
 
 void left_auto() {
