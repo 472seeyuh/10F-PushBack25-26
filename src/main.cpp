@@ -1,5 +1,6 @@
 #include "main.h"
 #include "lemlib/api.hpp" // IWYU pragma: keep
+#include "lemlib/chassis/chassis.hpp"
 #include "ports.h"
 #include "pros/misc.h"
 #include "pros/misc.hpp"
@@ -11,9 +12,8 @@ void initialize() {
 
 	pros::lcd::initialize();
 	chassis.calibrate();
-	// chassis.setPose(0, 0, 0);
-	chassis.setPose(44.5, -14, 270);
-	// color_sort.set_led_pwm(100);
+	chassis.setPose(0, 0, 0);
+	color_sort.set_led_pwm(100);
     pros::Task screen_task([&]() {
         while (true) {
             // print robot location to the brain screen
@@ -21,8 +21,7 @@ void initialize() {
 			pros::screen::print(pros::E_TEXT_MEDIUM_CENTER, 2, "Y: %f", chassis.getPose().y);
 			pros::screen::print(pros::E_TEXT_MEDIUM_CENTER, 3, "Theta: %f", chassis.getPose().theta);
 			pros::screen::print(pros::E_TEXT_MEDIUM_CENTER, 4, "Park distance: %d", park.get());
-			pros::screen::print(pros::E_TEXT_MEDIUM_CENTER, 5, "Hue: %f", color_sort.get_hue());
-
+			pros::screen::print(pros::E_TEXT_MEDIUM_CENTER, 5, "Hue: %d", color_sort.get_proximity());
             // delay to save resources
             pros::delay(20);
         }
@@ -30,7 +29,7 @@ void initialize() {
 }
 
 bool parking = false;
-const int COLOR_HOLD_TIME_MS = 15;
+const int COLOR_HOLD_TIME_MS = 250;
 enum Color {
 	RED,
 	BLUE
@@ -38,8 +37,9 @@ enum Color {
 volatile bool park_cancel = false;
 pros::Task* parkTask = nullptr;
 
-// volatile bool g_redSeen = false;
-// volatile bool g_blueSeen = false;
+volatile bool g_redSeen = false;
+volatile bool g_blueSeen = false;
+bool color_sort_on = false;
 
 void disabled() {}
 
@@ -47,56 +47,31 @@ void disabled() {}
 void competition_initialize() {}
 
 void autonomous() { 
-	// chassis.setPose(0, 0, 0);
-	// chassis.turnToHeading(90, 1000000);
-	// pros::delay(10000000);
-	// solo_awp();
-	// left_elims();
-	// blue_left();
-	// right_elims();
-	// chassis.setPose(-48.72, -4.56, 90);
-    // chassis.turnToHeading(90, 100000);
-	// chassis.waitUntilDone();
-	// pros::delay(5000);
-	// chassis.turnToHeading(0, 100000);
-	// chassis.waitUntilDone();
-	// blue_right();
-	// chassis.setPose(0, 0, 0);
-	// chassis.moveToPoint(0, 24, 100000);
-	// pros::delay(10000);
-	// chassis.turnToHeading(90, 2000);
-	// pros::delay(2000000000);
-	// testing();
-	// blue_left();
-	// skills();
-	// solo_awp();
-	// move_forward();
-	// solo_awp2();
-	// left_auto();
-	right_auto();
+
+	left_auto();
 }
 
-// void color_sort_task() {
-//     uint32_t lastSeenRed = 0;
-//     uint32_t lastSeenBlue = 0;
+void color_sort_task() {
+    uint32_t lastSeenRed = 0;
+    uint32_t lastSeenBlue = 0;
 
-//     while (true) {
-//         double hue = color_sort.get_hue();
-//         uint32_t now = pros::millis();
+    while (true) {
+        double hue = color_sort.get_hue();
+        uint32_t now = pros::millis();
 
-//         if (hue < 30) {
-//             lastSeenRed = now;
-//         }
-//         if (hue < 270 && hue > 180) {
-//             lastSeenBlue = now;
-//         }
+        if (hue < 30) {
+            lastSeenRed = now;
+        }
+        if (hue < 270 && hue > 180) {
+            lastSeenBlue = now;
+        }
 
-//         g_redSeen  = (now - lastSeenRed)  < COLOR_HOLD_TIME_MS;
-//         g_blueSeen = (now - lastSeenBlue) < COLOR_HOLD_TIME_MS;
+        g_redSeen  = (now - lastSeenRed)  <= COLOR_HOLD_TIME_MS;
+        g_blueSeen = (now - lastSeenBlue) <= COLOR_HOLD_TIME_MS;
 
-//         pros::delay(5);
-//     }
-// }
+        pros::delay(5);
+    }
+}
 
 // bool redColorSort() {
 //     return g_redSeen;
@@ -106,29 +81,29 @@ void autonomous() {
 //     return g_blueSeen;
 // }
 
-// bool redColorSort() {
-//     static int lastSeenRed = 0;
-//     double hue = color_sort.get_hue();
+bool redColorSort() {
+    static int lastSeenRed = 0;
+    double hue = color_sort.get_hue();
 
-//     if (hue < 30) {
-//         lastSeenRed = pros::millis();
-//         return true;
-//     }
+    if (hue < 30 && color_sort.get_proximity() >= 220) {
+        lastSeenRed = pros::millis();
+        return true;
+    }
 
-//     return (pros::millis() - lastSeenRed) < COLOR_HOLD_TIME_MS;
-// }
+    return (pros::millis() - lastSeenRed) < COLOR_HOLD_TIME_MS;
+}
 
-// bool blueColorSort() {
-//     static int lastSeenBlue = 0;
-//     double hue = color_sort.get_hue();
+bool blueColorSort() {
+    static int lastSeenBlue = 0;
+    double hue = color_sort.get_hue();
 
-//     if (hue < 270 && hue > 180) {
-//         lastSeenBlue = pros::millis();
-//         return true;
-//     }
+    if (hue < 270 && hue > 180 && color_sort.get_proximity() >= 220) {
+        lastSeenBlue = pros::millis();
+        return true;
+    }
 
-//     return (pros::millis() - lastSeenBlue) < COLOR_HOLD_TIME_MS;
-// }
+    return (pros::millis() - lastSeenBlue) < COLOR_HOLD_TIME_MS;
+}
 
 
 
@@ -151,10 +126,10 @@ void autonomous() {
 void park_macro() {
     parking = true;
     park_cancel = false;
-    while (park.get() > 30 && !park_cancel) {
-        intake_bottom.move_velocity(-600);
+    while (park.get() > 20 && !park_cancel) {
+        intake_bottom.move_velocity(-200);
         intake_middle.move_velocity(-200);
-        intake_top.move_velocity(-200);
+        intake_top.move_velocity(-600);
         pros::delay(10);
     }
     if (park_cancel) {
@@ -165,7 +140,7 @@ void park_macro() {
         parkTask = nullptr;
         return;
     }
-    pros::delay(202);
+    pros::delay(750);
     intake_bottom.brake();
     intake_middle.brake();
     intake_top.brake();
@@ -175,10 +150,10 @@ void park_macro() {
     parkTask = nullptr;
 }
 
+pros::Controller controller(pros::E_CONTROLLER_MASTER);
 
 void opcontrol() {
 	// pros::Task colorTask(color_sort_task);
-	pros::Controller controller(pros::E_CONTROLLER_MASTER);
 
 	left_motors.set_brake_mode(pros::E_MOTOR_BRAKE_COAST);
 	right_motors.set_brake_mode(pros::E_MOTOR_BRAKE_COAST);
@@ -187,6 +162,11 @@ void opcontrol() {
 	bool r1_pressed = false;
 	bool r2_pressed = false;
 	enum Color color = RED;
+	const int R1_PRIME_MS = 250;
+	bool r1_priming = false;
+	uint32_t r1_prime_start = 0;
+
+	bool x=false;
 	while (true) {
 		double fwd = controller.get_analog(ANALOG_LEFT_Y);
         // double turn = pow(controller.get_analog(ANALOG_RIGHT_X), 3) / 10000;
@@ -202,35 +182,67 @@ void opcontrol() {
 		// other motor actions soon
 		if (controller.get_digital_new_press(DIGITAL_R1)) {
 			r1_pressed = true;
-		} 
+			if (hood.is_extended() && color_sort_on) {
+				r1_priming = true;
+				r1_prime_start = pros::millis();
+			}
+		}
+
 		if (controller.get_digital_new_press(DIGITAL_R2)) {
 			r2_pressed = true;
 		}
 
+		if (controller.get_digital_new_press(DIGITAL_RIGHT)) {
+			color_sort_on = !color_sort_on;
+			if (color_sort_on) controller.rumble("-");
+			else controller.rumble("--");
+		}
+		
 		if (r1_pressed) {
-            // if (color == BLUE) {
-            //     if (redColorSort()) {
-            //         intake_top.move_velocity(-600);
-            //     } else {
-            //         intake_top.move_velocity(600);
-            //     }
-            // } else if (color == RED) {
-            //     if (blueColorSort()) {
-            //         intake_top.move_velocity(-600);
-            //     } else {
-            //         intake_top.move_velocity(600);
-            //     }
-            // }
-	        intake_top.move_velocity(600);
-            intake_middle.move_velocity(600);
-            intake_bottom.move_velocity(600);
+			if (r1_priming) {
+				if ((pros::millis() - r1_prime_start) < R1_PRIME_MS) {
+					intake_top.move_velocity(-600);
+					intake_middle.move_velocity(-600);
+					intake_bottom.move_velocity(-600);
+				} else {
+					r1_priming = false;
+				}
+			}
+			if (!r1_priming) {
+				intake_bottom.move_velocity(600);
+				if (color == BLUE) {
+					if (color_sort_on && redColorSort() && hood.is_extended()) {
+						intake_top.move_velocity(-600);
+						intake_middle.brake();
+						controller.rumble(".");
+					} else {
+						intake_top.move_velocity(600);
+						intake_middle.move_velocity(600);
+					}
+				} else if (color == RED) {
+					if (color_sort_on && blueColorSort() && hood.is_extended()) {
+						intake_top.move_velocity(-600);
+						intake_middle.brake();
+						controller.rumble(".");
+					} else {
+						intake_top.move_velocity(600);
+						intake_middle.move_velocity(600);
+					}
+				}
+			}
+	        // intake_top.move_velocity(600);
+            // intake_middle.move_velocity(600);
+            // intake_bottom.move_velocity(600);
         } else if (r2_pressed) {
 			intake_top.move_velocity(-600);
 			intake_middle.move_velocity(-600);
 			intake_bottom.move_velocity(-600);
 		}
 		if (r1_pressed && r2_pressed) {
+			if (r2_pressed) r1_priming = false;
+
 			intake_top.move_velocity(-600);
+			// intake_top.move_velocity(-50);
 			// intake_middle.move(-127);
 			// pros::delay(200);
 			intake_middle.move_velocity(600);
@@ -239,6 +251,7 @@ void opcontrol() {
 
 		if (controller.get_digital_new_release(DIGITAL_R1)) {
 			r1_pressed = false;
+			r1_priming = false;
 		}
 		if (controller.get_digital_new_release(DIGITAL_R2)) {
 			r2_pressed = false;
@@ -276,7 +289,25 @@ void opcontrol() {
 				park_cancel = true;
 			}
 		}
+		if (controller.get_digital_new_press(DIGITAL_X)) {
+            x = true;
+        }
+        if (x) {
 
+            intake_top.move_velocity(-50);
+
+            intake_middle.move_velocity(50);
+            intake_bottom.move_velocity(600);
+        }
+		if (controller.get_digital_new_release(DIGITAL_X) ){
+			x = false;
+        }
+
+
+		// if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_LEFT)) {
+		// 	autonomous();
+		// 	break;
+		// }
 		// static bool is_scraper_down = false;
 		// if(controller.get_digital_new_press(DIGITAL_L1)) {
 		// 	is_scraper_down = !is_scraper_down;
