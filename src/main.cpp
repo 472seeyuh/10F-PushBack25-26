@@ -47,8 +47,8 @@ void disabled() {}
 void competition_initialize() {}
 
 void autonomous() { 
-
 	left_auto();
+	// right_auto();
 }
 
 void color_sort_task() {
