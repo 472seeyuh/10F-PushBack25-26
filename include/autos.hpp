@@ -4,12 +4,34 @@
 #include "pros/misc.hpp"
 #include "testing/Primitives.hpp"
 #include "ports.h"
-// #include "helpers.cpp" // IWYU pragma: keep
+#include "pros/rtos.hpp"
+#include <atomic>
+#include <memory>
+// #include "testing/CubicBezier.hpp"
+// #include "testing/Pose.hpp"
 
-extern lemlib::PID lateralPID;
-extern lemlib::PID angularPID;
+// extern lemlib::PID lateralPID;
+// extern lemlib::PID angularPID;
+// extern void follow(CubicBezier curve, bool forwards, float timeout);
+
+
 
 extern void follow(const QuinticHermiteSpline& spline, int timeout, Params params = {});
+
+// // motion state
+// static std::atomic<bool> followRunning{false};
+// static std::atomic<bool> followCancel{false};
+
+// static pros::Task* followTask = nullptr;
+
+// struct FollowJob {
+//     QuinticHermiteSpline spline;
+//     int timeout;
+//     Params params;
+// };
+
+// static std::unique_ptr<FollowJob> followJob;
+
 
 void right_elims();
 void solo_awp_push();
@@ -23,6 +45,7 @@ void move_forward();
 void solo_awp2();
 void skills();
 void left_auto();
+void right_auto();
 
 void red_right();
 void red_left();

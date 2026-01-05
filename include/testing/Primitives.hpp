@@ -3,16 +3,21 @@
 #include <cmath>
 #include <stdexcept>
 #include <vector>
+#include <algorithm>
+#include <limits>
+#include <cmath>
 
 struct Params {
     bool forwards = true;
     float maxPower = 127;
     float minPower = 0;
-    float exitDistance = 1;
-    float crossTrackGain = 6;
-    float kEpsilon = 1e-6;
+    float exitDistance = 1; //in inches
+    float crossTrackGain = 0; // in rad, 0 so turn off for now
+    float kEpsilon = 1e-6; // slope, unitless
+    float lookaheadDistance = 24.0f; // in inches
+    float linearGain = 10.0f; // in inches
+    float angularGain = 3.0f; // in deg
 };
-
 
 class Vector2 {
 public:
@@ -206,23 +211,41 @@ public:
         return Vector2(x, y);
     }
 
-    float getClosestParameterTo(const Point2& q, int samples = 50, int newtonIters = 8) const
-    {
-        float bestT = 0.0f;
-        float bestDist2 = std::numeric_limits<float>::infinity();
+    float getClosestParameterTo(const Point2& q, float initialT, int localSamples = 15, float window = 0.18f, int newtonIters  = 6) const {
+        auto clamp01 = [](float v) {
+            return std::max(0.0f, std::min(1.0f, v));
+        };
 
-        for (int i = 0; i <= samples; ++i) {
-            float t = static_cast<float>(i) / samples;
-            Point2 p = getPointAt(t);
+        if (!(initialT >= 0.0f && initialT <= 1.0f)) {
+            float bestT = 0.0f;
+            float bestD2 = std::numeric_limits<float>::infinity();
 
-            float dx = p.x - q.x;
-            float dy = p.y - q.y;
-            float dist2 = dx*dx + dy*dy;
-
-            if (dist2 < bestDist2) {
-                bestDist2 = dist2;
-                bestT = t;
+            constexpr int coarse = 30;
+            for (int i = 0; i <= coarse; ++i) {
+                float t = (float)i / (float)coarse;
+                Point2 p = getPointAt(t);
+                float dx = p.x - q.x, dy = p.y - q.y;
+                float d2 = dx*dx + dy*dy;
+                if (d2 < bestD2) { bestD2 = d2; bestT = t; }
             }
+            initialT = bestT;
+        }
+
+        float a = clamp01(initialT - window);
+        float b = clamp01(initialT + window);
+
+        float bestT = initialT;
+        float bestD2 = std::numeric_limits<float>::infinity();
+
+        for (int i = 0; i <= localSamples; ++i) {
+            float u = (localSamples == 0) ? 0.0f : (float)i / (float)localSamples;
+            float t = a + (b - a) * u;
+
+            Point2 p = getPointAt(t);
+            float dx = p.x - q.x, dy = p.y - q.y;
+            float d2 = dx*dx + dy*dy;
+
+            if (d2 < bestD2) { bestD2 = d2; bestT = t; }
         }
 
         float t = bestT;
@@ -234,22 +257,14 @@ public:
             Vector2 r(C.x - q.x, C.y - q.y);
 
             float g1 = r.getDotProductOf(Cp);
-
             float g2 = Cp.getDotProductOf(Cp) + r.getDotProductOf(Cpp);
 
-            if (std::fabs(g2) < 1e-6f) {
-                break;
-            }
+            if (std::fabs(g2) < 1e-6f) break;
 
             float dt = g1 / g2;
-            t -= dt;
+            t = clamp01(t - dt);
 
-            if (t < 0.0f) t = 0.0f;
-            if (t > 1.0f) t = 1.0f;
-
-            if (std::fabs(dt) < 1e-5f) {
-                break;
-            }
+            if (std::fabs(dt) < 1e-4f) break;
         }
 
         return t;

@@ -47,9 +47,19 @@ void disabled() {}
 void competition_initialize() {}
 
 void autonomous() { 
-	solo_awp_push();
+	// chassis.setPose(0, 0, 0);
+	// chassis.turnToHeading(20, 10000000000000000);
+	// chassis.turnToHeading(45, 100000000000000000);
+	// chassis.turnToHeading(90, 10000000000000000);
+	// chassis.turnToHeading(135, 10000000000000000);
+
+	// chassis.moveToPoint(0, 40, 10000000000000000);
+	// solo_awp_push();
 	// skills();
+	left_auto();
+	// right_auto();
 	// solo_awp();
+	// testing();
 	// move_forward();
 	// solo_awp2();
 }
@@ -157,7 +167,9 @@ pros::Controller controller(pros::E_CONTROLLER_MASTER);
 
 void opcontrol() {
 	// pros::Task colorTask(color_sort_task);
-
+	intake_top.move(0);
+	intake_middle.move(0);
+	intake_bottom.move(0);
 	left_motors.set_brake_mode(pros::E_MOTOR_BRAKE_COAST);
 	right_motors.set_brake_mode(pros::E_MOTOR_BRAKE_COAST);
 

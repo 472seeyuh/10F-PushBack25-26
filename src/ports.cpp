@@ -60,16 +60,27 @@ lemlib::OdomSensors odom_sensors(&vertical_wheel, // left vertical tracking whee
 //                                             500, // large error range timeout, in milliseconds
 //                                             100 // maximum acceleration (slew)
 // );
-lemlib::ControllerSettings lateral_controller(  8, // proportional gain (kP)
+
+lemlib::ControllerSettings lateral_controller(  10, // proportional gain (kP)
                                                 0, // integral gain (kI)
-                                                46.5, // derivative gain (kD)
-                                                3, // anti windup
-                                                1, // small error range, in inches
-                                                100, // small error range timeout, in milliseconds
-                                                3, // large error range, in inches
-                                                500, // large error range timeout, in milliseconds
+                                                75, // derivative gain (kD)
+                                                0, // anti windup
+                                                0, // small error range, in inches
+                                                0, // small error range timeout, in milliseconds
+                                                0, // large error range, in inches
+                                                0, // large error range timeout, in milliseconds
                                                 0 // maximum acceleration (slew)
 );
+// lemlib::ControllerSettings lateral_controller(  8, // proportional gain (kP)
+//                                                 0, // integral gain (kI)
+//                                                 46.5, // derivative gain (kD)
+//                                                 3, // anti windup
+//                                                 1, // small error range, in inches
+//                                                 100, // small error range timeout, in milliseconds
+//                                                 3, // large error range, in inches
+//                                                 500, // large error range timeout, in milliseconds
+//                                                 0 // maximum acceleration (slew)
+// );
 
 // lemlib::ControllerSettings lateral_controller(  6, // proportional gain (kP)
 //                                                 0, // integral gain (kI)
@@ -92,9 +103,9 @@ lemlib::ControllerSettings lateral_controller(  8, // proportional gain (kP)
 //                                              500, // large error range timeout, in milliseconds
 //                                              50 // maximum acceleration (slew)
 // );
-lemlib::ControllerSettings angular_controller(  3, // proportional gain (kP)
+lemlib::ControllerSettings angular_controller(  3.1, // proportional gain (kP)
                                                 0, // integral gain (kI)
-                                                22, // derivative gain (kD)
+                                                23, // derivative gain (kD)
                                                 3, // anti windup
                                                 1, // small error range, in degrees
                                                 100, // small error range timeout, in milliseconds
@@ -102,6 +113,16 @@ lemlib::ControllerSettings angular_controller(  3, // proportional gain (kP)
                                                 500, // large error range timeout, in milliseconds
                                                 0 // maximum acceleration (slew)
 );
+// lemlib::ControllerSettings angular_controller(  3, // proportional gain (kP)
+//                                                 0, // integral gain (kI)
+//                                                 22, // derivative gain (kD)
+//                                                 3, // anti windup
+//                                                 1, // small error range, in degrees
+//                                                 100, // small error range timeout, in milliseconds
+//                                                 3, // large error range, in degrees
+//                                                 500, // large error range timeout, in milliseconds
+//                                                 0 // maximum acceleration (slew)
+// );
 
 // lemlib::ControllerSettings lateral_controller(10, // proportional gain (kP)
 //                                               0, // integral gain (kI)
