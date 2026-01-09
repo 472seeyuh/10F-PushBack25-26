@@ -6,6 +6,8 @@
 #include "pros/misc.hpp"
 #include "pros/motors.h"
 #include "autos.hpp"
+// #include "testing/Primitives.hpp"
+
 
 void initialize() {
 	odom_lift.toggle();
@@ -15,18 +17,29 @@ void initialize() {
 	chassis.setPose(0, 0, 0);
 	color_sort.set_led_pwm(100);
     pros::Task screen_task([&]() {
-        while (true) {
-            // print robot location to the brain screen
-			pros::screen::print(pros::E_TEXT_MEDIUM_CENTER, 1, "X: %f", chassis.getPose().x);
-			pros::screen::print(pros::E_TEXT_MEDIUM_CENTER, 2, "Y: %f", chassis.getPose().y);
-			pros::screen::print(pros::E_TEXT_MEDIUM_CENTER, 3, "Theta: %f", chassis.getPose().theta);
-			pros::screen::print(pros::E_TEXT_MEDIUM_CENTER, 4, "Park distance: %d", park.get());
-			pros::screen::print(pros::E_TEXT_MEDIUM_CENTER, 5, "Hue: %d", color_sort.get_proximity());
-            // delay to save resources
-            pros::delay(20);
-        }
-    });
+    while (true) {
+        pros::screen::print(pros::E_TEXT_MEDIUM_CENTER, 1, "X: %.2f", chassis.getPose().x);
+        pros::screen::print(pros::E_TEXT_MEDIUM_CENTER, 2, "Y: %.2f", chassis.getPose().y);
+        pros::screen::print(pros::E_TEXT_MEDIUM_CENTER, 3, "Theta: %f", chassis.getPose().theta);
+        // pros::screen::print(pros::E_TEXT_MEDIUM_CENTER, 4, "Park distance: %d", park.get());
+        // pros::screen::print(pros::E_TEXT_MEDIUM_CENTER, 5, "Hue: %d", color_sort.get_proximity());
+
+        // if (g_carrotValid) {
+        //     pros::screen::print(pros::E_TEXT_MEDIUM_CENTER, 4, "Carrot X: %.2f", g_carrotX);
+        //     pros::screen::print(pros::E_TEXT_MEDIUM_CENTER, 5, "Carrot Y: %.2f", g_carrotY);
+        //     // or show t too if you want:
+        //     pros::screen::print(pros::E_TEXT_MEDIUM_CENTER, 6, "t: %.2f", g_carrotT);
+        // } else {
+        //     pros::screen::print(pros::E_TEXT_MEDIUM_CENTER, 4, "Carrot: (inactive)");
+        //     pros::screen::print(pros::E_TEXT_MEDIUM_CENTER, 5, " ");
+        // }
+
+        pros::delay(50);
+    }
+});
+
 }
+
 
 bool parking = false;
 const int COLOR_HOLD_TIME_MS = 250;
@@ -56,9 +69,13 @@ void autonomous() {
 	// chassis.moveToPoint(0, 40, 10000000000000000);
 	// solo_awp_push();
 	// skills();
-	left_auto();
+	// testing();
+	// left_auto();
+	// testing();
 	// right_auto();
 	// solo_awp();
+	skills();
+	// solo_awp_push();
 	// testing();
 	// move_forward();
 	// solo_awp2();
@@ -136,6 +153,7 @@ bool blueColorSort() {
 // 	parking = false;
 // }
 
+
 void park_macro() {
     parking = true;
     park_cancel = false;
@@ -182,6 +200,14 @@ void opcontrol() {
 	uint32_t r1_prime_start = 0;
 
 	bool x=false;
+	// chassis.setPose(-40, 0, 90);
+	// follow({
+	// 	{-40, 0}, // P0
+	// 	{23, 0},  // T0
+	// 	{-5, 27}, // P1
+	// 	{60, 27}  // T1
+	// }, 5000, {.maxPower=80});
+	// pros::delay(1000000000000000);
 	while (true) {
 		double fwd = controller.get_analog(ANALOG_LEFT_Y);
         // double turn = pow(controller.get_analog(ANALOG_RIGHT_X), 3) / 10000;
