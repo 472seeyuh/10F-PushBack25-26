@@ -82,9 +82,9 @@ void autonomous() {
 	// solo_awp_push();
 	// skills();
 	// testing();
-	left_auto();
+	// left_auto();
 	// testing();
-	// right_auto();
+	right_auto();
 	// solo_awp();
 	// skills();
 	// solo_awp_push();
