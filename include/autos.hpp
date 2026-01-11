@@ -14,13 +14,6 @@
 // extern lemlib::PID angularPID;
 // extern void follow(CubicBezier curve, bool forwards, float timeout);
 
-// Global debug values for the carrot point
-extern volatile double g_carrotX;
-extern volatile double g_carrotY;
-extern volatile double g_carrotT;
-extern volatile bool   g_carrotValid;
-
-
 extern void follow(const QuinticHermiteSpline& spline, int timeout, Params params = {});
 
 // // motion state

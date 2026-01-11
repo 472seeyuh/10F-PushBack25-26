@@ -9,15 +9,15 @@
 
 struct Params {
     bool forwards = true;
-    float maxPower = 127;
+    int maxPower = 127;
     // float minPower = 0;
-    float exitDistance = 1; //in inches
-    float crossTrackGain = 2; // in rad, 0 so turn off for now
+    float exitDistance = 1.0f; //in inches
+    float crossTrackGain = 0.5f; // in rad, 0 so turn off for now
     float kEpsilon = 1e-6; // slope, unitless
-    float lookaheadDistance = 20.0f; // in inches
-    float linearGain = 8.0f; // in inches
-    float angularGain = 2.0f; // in deg
-    float endTangentThreshold = 0.85f;
+    // float lookaheadDistance = 20.0f; // in inches
+    float linearGain = 3.0f; // in inches
+    float angularGain = 1.5f; // in deg
+    // float endTangentThreshold = 0.85f;
 };
 
 class Vector2 {

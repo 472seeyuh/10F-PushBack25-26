@@ -60,7 +60,19 @@ void disabled() {}
 void competition_initialize() {}
 
 void autonomous() { 
+	// move_forward();
+	// right_auto();
 	// chassis.setPose(0, 0, 0);
+	// int scraperTime = 2000;
+	// int time = pros::millis();
+	// for (int i = 0; i <= 4; ++i) {
+	// 	chassis.turnToHeading(275, 100);
+	// 	chassis.waitUntilDone();
+	// 	chassis.turnToHeading(265, 100);
+	// 	chassis.waitUntilDone();
+	// }
+	// // chassis.cancelAllMotions();
+	// descore.extend();
 	// chassis.turnToHeading(20, 10000000000000000);
 	// chassis.turnToHeading(45, 100000000000000000);
 	// chassis.turnToHeading(90, 10000000000000000);
@@ -70,11 +82,11 @@ void autonomous() {
 	// solo_awp_push();
 	// skills();
 	// testing();
-	// left_auto();
+	left_auto();
 	// testing();
 	// right_auto();
 	// solo_awp();
-	skills();
+	// skills();
 	// solo_awp_push();
 	// testing();
 	// move_forward();
