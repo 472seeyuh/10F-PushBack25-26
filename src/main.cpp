@@ -15,6 +15,8 @@ void initialize() {
 	pros::lcd::initialize();
 	chassis.calibrate();
 	chassis.setPose(0, 0, 0);
+	left_motors.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
+	right_motors.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
 	color_sort.set_led_pwm(100);
     pros::Task screen_task([&]() {
     while (true) {
@@ -82,7 +84,7 @@ void autonomous() {
 	// solo_awp_push();
 	// skills();
 	// testing();
-	left_auto();
+	//left_auto();
 	// testing();
 	// right_auto();
 	// solo_awp();
@@ -91,6 +93,8 @@ void autonomous() {
 	// testing();
 	// move_forward();
 	// solo_awp2();
+	chassis.setPose(0, 0, 0);
+	smartDriveToPoint(0, 24, 500);
 }
 
 void color_sort_task() {

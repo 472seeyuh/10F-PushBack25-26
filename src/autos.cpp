@@ -6,11 +6,13 @@
 #include "pros/misc.hpp"
 #include "autos.hpp"
 #include "pros/motors.h"
+#include <algorithm>
 // #include "testing/CubicBezier.hpp"
 // #include "testing/Pose.hpp"
 
 #include "testing/Primitives.hpp"
-
+#include <cmath>
+#include <initializer_list>
 
 void waitUntilRed(uint32_t timeout_ms = 5000) {
     uint32_t start = pros::millis();
@@ -245,14 +247,14 @@ int getSignOf(float n) {
     return (n > 0) - (n < 0);
 }
 
-static inline float wrap360(float deg) {
+/* static inline float wrap360(float deg) {
     deg = std::fmod(deg, 360.0f);
     if (deg < 0) deg += 360.0f;
     return deg;
-}
+} */
 
 float getAngleError(float targetDeg, float currentDeg) {
-    targetDeg  = wrap360(targetDeg);
+/*     targetDeg  = wrap360(targetDeg);
     currentDeg = wrap360(currentDeg);
 
     float diff = targetDeg - currentDeg;
@@ -260,9 +262,93 @@ float getAngleError(float targetDeg, float currentDeg) {
     // wrap to [-180, 180]
     diff = std::fmod(diff + 180.0f, 360.0f);
     if (diff < 0) diff += 360.0f;
-    return diff - 180.0f;
+    return diff - 180.0f; */
+	float error=targetDeg-currentDeg;
+	while(error>180) error-=360;
+	while(error<-180) error+=360;
+	return error;
 }
-
+void smartTurnToHeading(float targetHeading, int timeout) {
+	float currentHeading=chassis.getPose().theta;
+	float angleDiff=std::fabs(getAngleError(targetHeading, currentHeading));
+	if(angleDiff<=30) {
+		chassis.turnToHeading(targetHeading, timeout, {
+			.maxSpeed=100,
+			.minSpeed=45,
+			.earlyExitRange=0.5
+		});
+	} else if(angleDiff<=100) {
+		chassis.turnToHeading(targetHeading, timeout);
+	} else {
+		chassis.turnToHeading(targetHeading, timeout, {
+			.maxSpeed=45,
+			.minSpeed=8,
+			.earlyExitRange=1
+		});
+	}
+	chassis.waitUntilDone();
+	float finalHeading=chassis.getPose().theta;
+	if(std::fabs(getAngleError(targetHeading, finalHeading))>2.0) {
+		chassis.turnToHeading(targetHeading, timeout/2, {
+			.maxSpeed=40,
+			.minSpeed=10,
+			.earlyExitRange=0.25
+		});
+		chassis.waitUntilDone();
+	}
+}
+bool headingTaskRunning=false;
+pros::Task* headingTask=nullptr;
+float heldHeading=0;
+float angleDiff(float target, float current) {
+	float diff=fmod(target-current+540.0, 360.0)-180.0;
+	return diff;
+}
+void headingCorrectionTask() {
+	const float kP=50;
+	const int maxCorrection=1000;
+	while(headingTaskRunning) {
+		float currentHeading=chassis.getPose().theta;
+		float error=angleDiff(heldHeading, currentHeading);
+		if(fabs(error)>0.5f) {
+			float correction=error*kP;
+			if(correction>maxCorrection) correction=maxCorrection;
+			if(correction<-maxCorrection) correction=-maxCorrection;
+			left_motors.move_voltage(correction);
+			right_motors.move_voltage(-correction);
+		}
+		pros::delay(10);
+	}
+}
+void smartDriveToPoint(float targetX, float targetY, int timeout) {
+	heldHeading=chassis.getPose().theta;
+	headingTaskRunning=true;
+	headingTask=new pros::Task(headingCorrectionTask);
+	chassis.moveToPoint(targetX, targetY, timeout);
+	chassis.waitUntilDone();
+	headingTaskRunning=false;
+	pros::delay(20);
+	delete headingTask;
+	headingTask=nullptr;
+	lemlib::Pose finalPose=chassis.getPose();
+	float dx=targetX-finalPose.x;
+	float dy=targetY-finalPose.y;
+	float finalDist=std::sqrt(dx*dx+dy*dy);
+	if(finalDist>0.5f) {
+		float moveAngle=std::atan2(dy, dx);
+		float actualDx=finalPose.x-(targetX-dx);
+		float actualDy=finalPose.y-(targetY-dy);
+		float dotProduct=actualDx*std::cos(moveAngle)+actualDy*std::sin(moveAngle);
+		bool overshot=dotProduct>0;
+		chassis.moveToPoint(targetX, targetY, timeout/2,{ 
+			.forwards=!overshot,
+			.maxSpeed=35.0f,
+			.minSpeed=15.0f,
+			.earlyExitRange=0.1f
+		});
+		chassis.waitUntilDone();
+	}
+}
 
 // float getAngleError(float target, float current) { // IN RADIANS?
 //     target = std::fmod(std::fmod(target, 2 * M_PI) + 2 * M_PI, 2 * M_PI);

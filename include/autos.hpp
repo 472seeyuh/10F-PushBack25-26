@@ -29,7 +29,8 @@ extern void follow(const QuinticHermiteSpline& spline, int timeout, Params param
 // };
 
 // static std::unique_ptr<FollowJob> followJob;
-
+void smartTurnToHeading(float targetHeading, int timeout);
+void smartDriveToPoint(float targetX, float targetY, int timeout);
 
 void right_elims();
 void solo_awp_push();
