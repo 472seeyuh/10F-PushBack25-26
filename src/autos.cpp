@@ -1839,6 +1839,44 @@ void solo_awp() {
 	hood.extend();
 }
 
+void four_right() {
+	chassis.setPose(44.5, 14, 270);
+	move_intake(127);
+	descore.extend();
+	chassis.moveToPoint(17, 25.5, 1200, {.maxSpeed=67});
+	pros::delay(750);
+	scraper.extend();
+	chassis.waitUntilDone();
+	descore.retract();
+	chassis.turnToHeading(225, 500);
+	chassis.waitUntilDone();
+	move_intake(127);
+	chassis.moveToPoint(38, 47.5, 800, {.forwards=false, .maxSpeed=80});
+	chassis.waitUntilDone();
+	chassis.turnToHeading(90, 600);
+	chassis.waitUntilDone();
+
+	float theta = (90 - chassis.getPose().theta) * M_PI / 180;
+
+	float y = 70.5 - (left_distance.get_distance() * std::cos(theta) / 25.4) - (4.25 * std::cos(theta));
+	chassis.setPose(chassis.getPose().x, y, chassis.getPose().theta);
+
+	chassis.moveToPoint(25, 48.5, 800, {.forwards=false});
+	chassis.waitUntilDone();
+
+	// smartDriveToPoint(25, 48.5, 800);
+	hood.extend();
+	move_intake(127);
+	pros::delay(850);
+	
+	chassis.moveToPoint(44, 47.5, 600);
+	chassis.waitUntilDone();
+	move_intake(0);
+	chassis.turnToHeading(50, 400);
+	chassis.waitUntilDone();
+	chassis.moveToPose(8, 38.5, 90, 2000, {.forwards=false});
+	chassis.waitUntilDone();
+}
 
 void red_right() {}
 void red_left() {}

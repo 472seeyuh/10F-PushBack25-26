@@ -1,7 +1,7 @@
 {
   "py/object": "pros.conductor.project.Project",
   "py/state": {
-    "project_name": "LEFT",
+    "project_name": "four_ball_right",
     "target": "v5",
     "templates": {
       "LemLib": {

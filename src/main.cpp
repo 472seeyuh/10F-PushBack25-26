@@ -93,8 +93,9 @@ void autonomous() {
 	// testing();
 	// move_forward();
 	// solo_awp2();
-	chassis.setPose(0, 0, 0);
-	smartDriveToPoint(0, 24, 500);
+	// chassis.setPose(0, 0, 0);
+	// smartDriveToPoint(0, 24, 500);
+	four_right();
 }
 
 void color_sort_task() {

@@ -53,6 +53,8 @@ void red_solo_awp();
 void skills_auto();
 void new_solo_awp();
 
+void four_right();
+
 void anti_jam();
 void color_sort_red();
 void color_sort_blue();
