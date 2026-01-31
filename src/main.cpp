@@ -18,8 +18,8 @@ void initialize() {
 	color_sort.set_led_pwm(100);
     pros::Task screen_task([&]() {
     while (true) {
-        pros::screen::print(pros::E_TEXT_MEDIUM_CENTER, 1, "X: %.2f", chassis.getPose().x);
-        pros::screen::print(pros::E_TEXT_MEDIUM_CENTER, 2, "Y: %.2f", chassis.getPose().y);
+        pros::screen::print(pros::E_TEXT_MEDIUM_CENTER, 1, "X: %f", chassis.getPose().x);
+        pros::screen::print(pros::E_TEXT_MEDIUM_CENTER, 2, "Y: %f", chassis.getPose().y);
         pros::screen::print(pros::E_TEXT_MEDIUM_CENTER, 3, "Theta: %f", chassis.getPose().theta);
         // pros::screen::print(pros::E_TEXT_MEDIUM_CENTER, 4, "Park distance: %d", park.get());
         // pros::screen::print(pros::E_TEXT_MEDIUM_CENTER, 5, "Hue: %d", color_sort.get_proximity());
@@ -60,6 +60,13 @@ void disabled() {}
 void competition_initialize() {}
 
 void autonomous() { 
+	// intake_top.move_velocity(-70);
+	// intake_middle.move_velocity(60);
+	// intake_bottom.move_velocity(600);
+	// pros::delay(3200);
+	// intake_top.move_velocity(0);
+	// intake_middle.move_velocity(0);
+	// intake_bottom.move_velocity(0);
 	// move_forward();
 	// right_auto();
 	// chassis.setPose(0, 0, 0);
@@ -82,15 +89,17 @@ void autonomous() {
 	// solo_awp_push();
 	// skills();
 	// testing();
+	// four_right();
 	// left_auto();
 	// testing();
-	right_auto();
+	// right_auto();
 	// solo_awp();
 	// skills();
 	// solo_awp_push();
 	// testing();
 	// move_forward();
 	// solo_awp2();
+	eight_right();
 }
 
 void color_sort_task() {

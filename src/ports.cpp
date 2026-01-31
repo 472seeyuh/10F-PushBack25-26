@@ -61,16 +61,27 @@ lemlib::OdomSensors odom_sensors(&vertical_wheel, // left vertical tracking whee
 //                                             100 // maximum acceleration (slew)
 // );
 
-lemlib::ControllerSettings lateral_controller(  10, // proportional gain (kP)
+
+lemlib::ControllerSettings lateral_controller(  9.7, // proportional gain (kP)
                                                 0, // integral gain (kI)
-                                                75, // derivative gain (kD)
+                                                96, // derivative gain (kD)
                                                 3, // anti windup
-                                                0.25, // small error range, in inches
-                                                100, // small error range timeout, in milliseconds
-                                                3, // large error range, in inches
+                                                0.1, // small error range, in inches
+                                                150, // small error range timeout, in milliseconds
+                                                2, // large error range, in inches
                                                 500, // large error range timeout, in milliseconds
                                                 100 // maximum acceleration (slew)
 );
+// lemlib::ControllerSettings lateral_controller(  10, // proportional gain (kP)
+//                                                 0, // integral gain (kI)
+//                                                 75, // derivative gain (kD)
+//                                                 3, // anti windup
+//                                                 0.25, // small error range, in inches
+//                                                 100, // small error range timeout, in milliseconds
+//                                                 3, // large error range, in inches
+//                                                 500, // large error range timeout, in milliseconds
+//                                                 100 // maximum acceleration (slew)
+// );
 // lemlib::ControllerSettings lateral_controller(  8, // proportional gain (kP)
 //                                                 0, // integral gain (kI)
 //                                                 46.5, // derivative gain (kD)
@@ -151,6 +162,13 @@ lemlib::Chassis chassis(drivetrain, // drivetrain settings
                         lateral_controller, // lateral PID controller
                         angular_controller, // angular PID controller
                         odom_sensors); // odometry sensors
+
+lemlib::PID s_lateralPID(10, 0, 0, lateral_controller.windupRange, true);
+lemlib::PID s_angularPID(3.1, 0, 0, angular_controller.windupRange, true);
+lemlib::ExitCondition s_lateralLargeExit(lateral_controller.largeError, lateral_controller.largeErrorTimeout);
+lemlib::ExitCondition s_lateralSmallExit(lateral_controller.smallError, lateral_controller.smallErrorTimeout);
+lemlib::ExitCondition s_angularLargeExit(angular_controller.largeError, angular_controller.largeErrorTimeout);
+lemlib::ExitCondition s_angularSmallExit(angular_controller.smallError, angular_controller.smallErrorTimeout);
 
 // rest of the motors on the robot
 

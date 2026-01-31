@@ -11,14 +11,72 @@ struct Params {
     bool forwards = true;
     int maxPower = 127;
     // float minPower = 0;
+    float closeDistance = 2.5f;
+    float switchDistance = 3.0f;     // actually switch to next segment
+    float switchT = 0.85f;           // only allow switch if you’re late in the segment
+
+    float curvatureGain = 20.0f;
+    float curvatureLookaheadGain = 0.05f;
+
     float exitDistance = 1.0f; //in inches
-    float crossTrackGain = 0.5f; // in rad, 0 so turn off for now
+    float crossTrackGain = 0.25f; // in rad, 0 so turn off for now
     float kEpsilon = 1e-6; // slope, unitless
     // float lookaheadDistance = 20.0f; // in inches
-    float linearGain = 3.0f; // in inches
-    float angularGain = 1.5f; // in deg
+    float linearGain = 4.25; // in inches
+    float angularGain = 2.8f; // in deg
     // float endTangentThreshold = 0.85f;
+    float smallExitRange = 0.25f;     // inches
+    int smallExitTimeout = 100;      // ms inside small zone to exit
+    float largeExitRange = 3.0f;       // inches (Y > X)
+    int largeExitTimeout = 500;        // ms inside big zone (but not small) to exit
+    float velocityExitRange = 5.0f;      // RPM considered "stopped"
+    int velocityExitTimeout = 800;      // ms stopped to exit
+    float angleExitRange = 3.0f;         // degrees
+    int angleExitTimeout = 200;      // ms within angle to exit
 };
+// struct Params {
+//     bool forwards = true;
+//     int maxPower = 127;
+//     float crossTrackGain = 2.0f; // in rad, 0 so turn off for now
+//     // float curvatureGain = 20.0f;
+//     float exitDistance = 1.0f; //in inches
+//     float closeDistance = 5.0f;
+//     float linearGain = 3.0f; // in inches
+//     float angularGain = 0.5f; // in deg
+//     float kEpsilon = 1e-3; // slope, unitless
+//     float smallExitRange = 0.25f;     // inches
+//     int smallExitTimeout = 100;      // ms inside small zone to exit
+//     float largeExitRange = 3.0f;       // inches (Y > X)
+//     int largeExitTimeout = 500;        // ms inside big zone (but not small) to exit
+//     float velocityExitRange = 5.0f;      // RPM considered "stopped"
+//     int velocityExitTimeout = 800;      // ms stopped to exit
+//     float angleExitRange = 3.0f;         // degrees
+//     int angleExitTimeout = 200;      // ms within angle to exit
+// };
+// struct Params {
+//     bool forwards = true;
+//     // float minPower = 0;
+//     int maxPower = 127;
+//     // float lookaheadDistance = 13.0f; // in inches
+//     float crossTrackGain = 1.0f; // in rad, 0 so turn off for now
+//     float curvatureGain = 30.0f;
+//     float exitDistance = 3.0f; //in inches
+//     float closeDistance = 7.5f;
+//     // float maxVelocity = 24.375 * M_PI; // inches / second
+//     float linearGain = 1.0f; // in inches
+//     float angularGain = 0.2f; // in deg
+//     float kEpsilon = 1e-6; // slope, unitless
+//     // float trackWidth = 10.625;
+//     // float endTangentThreshold = 0.85f;
+//     float smallExitRange = 0.25f;     // inches
+//     int smallExitTimeout = 100;      // ms inside small zone to exit
+//     float largeExitRange = 3.0f;       // inches (Y > X)
+//     int largeExitTimeout = 500;        // ms inside big zone (but not small) to exit
+//     float velocityExitRange = 5.0f;      // RPM considered "stopped"
+//     int velocityExitTimeout = 800;      // ms stopped to exit
+//     float angleExitRange = 3.0f;         // degrees
+//     int angleExitTimeout = 200;      // ms within angle to exit
+// };
 
 class Vector2 {
 public:
@@ -43,6 +101,25 @@ public:
 
     float getMagnitude() const {
         return std::sqrt(x * x + y * y);
+    }
+
+    Vector2 getUnitVector() const {
+        float m = getMagnitude();
+        // if (m < 1e-9f) return Vector2(0.0f, 0.0f);
+        return (*this) / m;
+    }
+
+    Vector2 getRotatedBy(float theta) const {
+        float c = std::cos(theta);
+        float s = std::sin(theta);
+        return Vector2(
+            x * c - y * s,
+            x * s + y * c
+        );
+    }
+
+    float getAngle() const {
+        return std::atan2(y, x);
     }
 
     Vector2 operator*(float scalar) const {
@@ -289,5 +366,38 @@ public:
         float numer = std::fabs(d1.x * d2.y - d1.y * d2.x);
         float denom = std::pow(speed2, 1.5f);
         return numer / denom;
+    }
+
+    float getArcLengthBetween(float t0, float t1) const {
+        t0 = std::clamp(t0, 0.0f, 1.0f);
+        t1 = std::clamp(t1, 0.0f, 1.0f);
+        if (t1 < t0) std::swap(t0, t1);
+
+        // 8-point Gauss-Legendre on [-1, 1]
+        static constexpr float x[8] = {
+            -0.9602898564975363f, -0.7966664774136267f, -0.5255324099163290f, -0.1834346424956498f,
+            0.1834346424956498f,  0.5255324099163290f,  0.7966664774136267f,  0.9602898564975363f
+        };
+        static constexpr float w[8] = {
+            0.1012285362903763f,  0.2223810344533745f,  0.3137066458778873f,  0.3626837833783620f,
+            0.3626837833783620f,  0.3137066458778873f,  0.2223810344533745f,  0.1012285362903763f
+        };
+
+        const float half = 0.5f * (t1 - t0);
+        const float mid  = 0.5f * (t1 + t0);
+
+        float sum = 0.0f;
+        for (int i = 0; i < 8; ++i) {
+            float ti = mid + half * x[i];
+            Vector2 d = getFirstDerivativeAt(ti);
+            float speed = d.getMagnitude();          // ||r'(t)||
+            sum += w[i] * speed;
+        }
+
+        return half * sum; // scale from [-1,1] to [t0,t1]
+    }
+
+    float getArcLength() const {
+        return getArcLengthBetween(0.0f, 1.0f);
     }
 };

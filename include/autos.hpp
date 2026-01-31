@@ -7,14 +7,154 @@
 #include "pros/rtos.hpp"
 #include <atomic>
 #include <memory>
+#include <algorithm>
 // #include "testing/CubicBezier.hpp"
 // #include "testing/Pose.hpp"
 
 // extern lemlib::PID lateralPID;
 // extern lemlib::PID angularPID;
 // extern void follow(CubicBezier curve, bool forwards, float timeout);
+static inline std::vector<QuinticHermiteSpline> buildSplines(const std::vector<Knot2>& knots) {
+    if (knots.size() < 2) throw std::runtime_error("need at least 2 knots");
+    std::vector<QuinticHermiteSpline> splines;
+    splines.reserve(knots.size() - 1);
+    for (size_t i = 0; i + 1 < knots.size(); ++i) {
+        splines.emplace_back(knots[i], knots[i + 1]);
+    }
+    return splines;
+}
 
+static inline Line orthogonalLineAtEnd(const QuinticHermiteSpline& s) {
+    const Point2 endPoint = s.getPointAt(1.0f);
+    Vector2 endVec = s.getFirstDerivativeAt(1.0f).getUnitVector();// * (forwards ? 1.0f : -1.0f);
+    Vector2 ortho(-endVec.y, endVec.x);
+    return Line(endPoint, ortho);
+}
+
+static inline float endAngleDeg(const QuinticHermiteSpline& s) {
+    Vector2 endVec = s.getFirstDerivativeAt(1.0f).getUnitVector();//* (forwards ? 1.0f : -1.0f);
+    return endVec.getAngle() * 180.0f / M_PI;
+}
+
+inline pros::Mutex followMutex;
+inline volatile bool followRunning = false;
+inline pros::Task* followTask = nullptr; // optional, if you want to track it
+inline const float HALF_PI = static_cast<float>(M_PI_2);
 extern void follow(const QuinticHermiteSpline& spline, int timeout, Params params = {});
+extern void followPath(const std::vector<Knot2>& knots, int timeout, Params params = {});
+
+// extern void follow(const QuinticHermiteSpline& spline, int timeout, Params params = {}, bool async = true);
+
+// static inline bool atRest(const std::vector<double>& velocities, const Params& params) {
+//     for (double v : velocities) {
+//         if (std::fabs(v) > params.velocityExitRange) return false;
+//     }
+//     return true;
+// };
+static inline float clamp01(float v) {
+    return std::max(0.0f, std::min(1.0f, v));
+}
+
+static inline float advanceByArc(const QuinticHermiteSpline& s, float t, float lookaheadInches) {
+    float lo = t, hi = 1.0f;
+    for (int i = 0; i < 12; i++) {
+        float mid = 0.5f * (lo + hi);
+        float L = s.getArcLengthBetween(t, mid);
+        if (L < lookaheadInches) lo = mid;
+        else hi = mid;
+    }
+    return 0.5f * (lo + hi);
+}
+
+static inline float getWrappedAngle(float deg) {
+    deg = std::fmod(deg, 360.0f);
+    if (deg < 0) deg += 360.0f;
+    return deg;
+}
+static inline float getAngleError(float targetDeg, float currentDeg) {
+    targetDeg = getWrappedAngle(targetDeg);
+    currentDeg = getWrappedAngle(currentDeg);
+    float diff = targetDeg - currentDeg;
+    diff = std::fmod(diff + 180.0f, 360.0f);
+    if (diff < 0) diff += 360.0f;
+    return diff - 180.0f;
+}
+static inline int getSignOf(float x) { return (x > 0) - (x < 0); }
+// static bool findLookaheadIntersection(
+//     const QuinticHermiteSpline& spline,
+//     const Point2& center,
+//     float tStart,
+//     float R,
+//     Point2& outPoint
+// ) {
+//     // March forward in parameter space to bracket a sign change of f(t)=||p(t)-c||-R
+//     // Then bisection refine.
+//     constexpr int MARCH_STEPS = 80;     // increase if needed for very curvy / long splines
+//     constexpr int BISECT_ITERS = 18;
+
+//     tStart = clamp01(tStart);
+
+//     // If we're basically at the end, nothing to do
+//     if (tStart >= 1.0f) {
+//         outPoint = spline.getPointAt(1.0f);
+//         return true;
+//     }
+
+//     float t0 = tStart;
+//     Point2 p0 = spline.getPointAt(t0);
+//     float f0 = p0.getDistanceTo(center) - R;
+
+//     // March towards 1.0; look for first segment where f changes sign (or hits ~0)
+//     float lastT = t0;
+//     float lastF = f0;
+
+//     for (int i = 1; i <= MARCH_STEPS; ++i) {
+//         float u = (float)i / (float)MARCH_STEPS;
+//         float t1 = tStart + (1.0f - tStart) * u;
+//         Point2 p1 = spline.getPointAt(t1);
+//         float f1 = p1.getDistanceTo(center) - R;
+
+//         // Hit (or very close)
+//         if (std::fabs(f1) < 1e-4f) {
+//             outPoint = p1;
+//             return true;
+//         }
+
+//         // Bracketed a root
+//         if ((lastF > 0.0f && f1 < 0.0f) || (lastF < 0.0f && f1 > 0.0f)) {
+//             float a = lastT, b = t1;
+//             float fa = lastF, fb = f1;
+
+//             // Bisection refine
+//             for (int it = 0; it < BISECT_ITERS; ++it) {
+//                 float m = 0.5f * (a + b);
+//                 Point2 pm = spline.getPointAt(m);
+//                 float fm = pm.getDistanceTo(center) - R;
+
+//                 if (std::fabs(fm) < 1e-5f) {
+//                     a = b = m;
+//                     break;
+//                 }
+
+//                 // Keep the sub-interval that still brackets a sign change
+//                 if ((fa > 0.0f && fm < 0.0f) || (fa < 0.0f && fm > 0.0f)) {
+//                     b = m; fb = fm;
+//                 } else {
+//                     a = m; fa = fm;
+//                 }
+//             }
+
+//             float tHit = 0.5f * (a + b);
+//             outPoint = spline.getPointAt(tHit);
+//             return true; // first intersection ahead
+//         }
+
+//         lastT = t1;
+//         lastF = f1;
+//     }
+
+//     return false; // no intersection
+// }
 
 // // motion state
 // static std::atomic<bool> followRunning{false};
@@ -58,3 +198,7 @@ void color_sort_blue();
 void double_park_macro();
 
 void tester();
+void four_right();
+void eight_right();
+void eight_left();
+void four_four_left();

@@ -2,11 +2,14 @@
 
 #include "lemlib/chassis/chassis.hpp"
 // #include "lemlib/chassis/trackingWheel.hpp"
+#include "lemlib/exitcondition.hpp"
+#include "lemlib/pid.hpp"
 #include "pros/distance.hpp"
 #include "pros/imu.hpp"
 #include "pros/motor_group.hpp"
 #include "pros/distance.h"
 #include "pros//optical.hpp"
+#include "lemlib/api.hpp"
 
 // drivetrain motors
 extern pros::MotorGroup left_motors;
@@ -34,6 +37,13 @@ extern lemlib::OdomSensors odom_sensors;
 // PID controller objects
 extern lemlib::ControllerSettings lateral_controller;
 extern lemlib::ControllerSettings angular_controller;
+
+extern lemlib::PID s_lateralPID;
+extern lemlib::PID s_angularPID;
+extern lemlib::ExitCondition s_lateralLargeExit;
+extern lemlib::ExitCondition s_lateralSmallExit;
+extern lemlib::ExitCondition s_angularLargeExit;
+extern lemlib::ExitCondition s_angularSmallExit;
 
 // chassis object
 extern lemlib::Chassis chassis;
