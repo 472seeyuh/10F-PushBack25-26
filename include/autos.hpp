@@ -201,4 +201,84 @@ void tester();
 void four_right();
 void eight_right();
 void eight_left();
-void four_four_left();
+void five_three_left();
+void five_three_right();
+
+
+struct Interval {
+  float a, b;
+  float ka, km, kb;
+  float score;     // prioritize splitting this interval
+  float maxabs;    // best known |k| in this interval (from samples)
+};
+
+static inline float absf(float x){ return x < 0 ? -x : x; }
+
+static inline float maxAbsCurvatureAhead(const QuinticHermiteSpline& s, float t0, float t1, int budgetEvals) {
+  auto K = [&](float t){
+    float k = s.getCurvatureAt(t);
+    if (!std::isfinite(k)) return 0.0f;
+    return k;
+  };
+
+  // initial interval
+  Interval root;
+  root.a = t0; root.b = t1;
+  float m = 0.5f*(t0+t1);
+  root.ka = K(root.a);
+  root.km = K(m);
+  root.kb = K(root.b);
+  root.maxabs = std::max({absf(root.ka), absf(root.km), absf(root.kb)});
+  // score = “curvature magnitude + nonlinearity”
+  root.score = root.maxabs + 0.5f*absf(root.ka - 2*root.km + root.kb);
+
+  std::vector<Interval> heap;
+  heap.push_back(root);
+
+  int evalsUsed = 3;
+
+  auto pushInterval = [&](float a, float b, float ka, float km, float kb){
+    Interval in;
+    in.a=a; in.b=b; in.ka=ka; in.km=km; in.kb=kb;
+    in.maxabs = std::max({absf(ka), absf(km), absf(kb)});
+    in.score = in.maxabs + 0.5f*absf(ka - 2*km + kb);
+    heap.push_back(in);
+  };
+
+  auto popBest = [&](){
+    int best = 0;
+    for (int i=1;i<(int)heap.size();++i)
+      if (heap[i].score > heap[best].score) best = i;
+    Interval out = heap[best];
+    heap[best] = heap.back();
+    heap.pop_back();
+    return out;
+  };
+
+  float bestMax = root.maxabs;
+
+  while (evalsUsed + 2 <= budgetEvals && !heap.empty()) {
+    Interval in = popBest();
+    float a=in.a, b=in.b;
+    float m=0.5f*(a+b);
+    float lm=0.5f*(a+m);
+    float rm=0.5f*(m+b);
+
+    // reuse existing samples: endpoints and midpoint
+    float ka=in.ka, km=in.km, kb=in.kb;
+
+    // only 2 new curvature evals for quarter points
+    float klm = K(lm);
+    float krm = K(rm);
+    evalsUsed += 2;
+
+    // left interval [a,m] has samples (ka, klm, km)
+    pushInterval(a, m, ka, klm, km);
+    // right interval [m,b] has samples (km, krm, kb)
+    pushInterval(m, b, km, krm, kb);
+
+    bestMax = std::max(bestMax, std::max(absf(klm), absf(krm)));
+  }
+
+  return bestMax;
+}

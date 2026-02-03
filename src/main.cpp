@@ -86,7 +86,8 @@ void autonomous() {
 	// chassis.turnToHeading(135, 10000000000000000);
 
 	// chassis.moveToPoint(0, 40, 10000000000000000);
-	// solo_awp_push();
+	solo_awp_push();
+	// eight_right();
 	// skills();
 	// testing();
 	// four_right();
@@ -99,7 +100,9 @@ void autonomous() {
 	// testing();
 	// move_forward();
 	// solo_awp2();
-	eight_right();
+	// eight_left();
+	// eight_left();
+	// five_three_left();
 }
 
 void color_sort_task() {
@@ -209,8 +212,8 @@ void opcontrol() {
 	intake_top.move(0);
 	intake_middle.move(0);
 	intake_bottom.move(0);
-	left_motors.set_brake_mode(pros::E_MOTOR_BRAKE_COAST);
-	right_motors.set_brake_mode(pros::E_MOTOR_BRAKE_COAST);
+	// left_motors.set_brake_mode(pros::E_MOTOR_BRAKE_COAST);
+	// right_motors.set_brake_mode(pros::E_MOTOR_BRAKE_COAST);
 
 	double deadzone = 7.5; // deadzone for joystick input
 	bool r1_pressed = false;
@@ -229,6 +232,7 @@ void opcontrol() {
 	// 	{60, 27}  // T1
 	// }, 5000, {.maxPower=80});
 	// pros::delay(1000000000000000);
+	chassis.setBrakeMode(pros::E_MOTOR_BRAKE_COAST);
 	while (true) {
 		double fwd = controller.get_analog(ANALOG_LEFT_Y);
         // double turn = pow(controller.get_analog(ANALOG_RIGHT_X), 3) / 10000;
