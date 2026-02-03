@@ -86,7 +86,7 @@ void autonomous() {
 	// chassis.turnToHeading(135, 10000000000000000);
 
 	// chassis.moveToPoint(0, 40, 10000000000000000);
-	solo_awp_push();
+	// solo_awp_push();
 	// eight_right();
 	// skills();
 	// testing();
@@ -102,7 +102,7 @@ void autonomous() {
 	// solo_awp2();
 	// eight_left();
 	// eight_left();
-	// five_three_left();
+	five_three_left();
 }
 
 void color_sort_task() {
