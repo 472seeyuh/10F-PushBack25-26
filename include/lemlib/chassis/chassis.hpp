@@ -8,7 +8,6 @@
 #include "lemlib/pid.hpp"
 #include "lemlib/exitcondition.hpp"
 #include "lemlib/driveCurve.hpp"
-#include "testing/Primitives.hpp"
 
 namespace lemlib {
 
@@ -332,8 +331,6 @@ extern ExpoDriveCurve defaultDriveCurve;
  */
 class Chassis {
     public:
-        // void follow(const QuinticHermiteSpline& spline, int timeout, Params params = {}, bool async = true);
-        void followSpline(const QuinticHermiteSpline& spline, int timeout, Params params = {}, bool async = true);
         /**
          * @brief Chassis constructor
          *
