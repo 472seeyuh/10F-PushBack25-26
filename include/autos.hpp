@@ -7,3 +7,4 @@
 #include <algorithm>
 
 // add autos here
+void solo_awp_counter();

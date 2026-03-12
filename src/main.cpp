@@ -3,6 +3,7 @@
 #include "api.h"
 #include "ports.h"
 #include "autos.hpp"
+#include "lemlib/timer.hpp" // move to top later
 
 void initialize() {
 	odomLift.toggle();
@@ -24,37 +25,37 @@ void disabled() {}
 
 void competition_initialize() {}
 
-#include "lemlib/timer.hpp" // move to top later
 void autonomous() { 
 	// i actually hate this t
+	solo_awp_counter();
 }
 
-	void opcontrol() {
-		chassis.setPose(0, 0, 270);
-		intake.brake();
-		double deadzone = 7.5; // deadzone for joystick input
-		chassis.setBrakeMode(pros::E_MOTOR_BRAKE_COAST);
-		pros::Task lever_task(lever_task_fn);
-		while (true) {
-			double fwd = controller.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_Y);
-			double turn = controller.get_analog(pros::E_CONTROLLER_ANALOG_RIGHT_X);
-			if (fabs(fwd) > deadzone || fabs(turn) > deadzone) {
-				left_motors.move(fwd + turn);
-				right_motors.move(fwd - turn);
-			} else {
-				left_motors.brake();
-				right_motors.brake();
-			}
-			
-			if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L1)) lever_target = LEVER_TOP;
-			else lever_target = LEVER_BOTTOM;
-			
-			if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_L2)) wing.toggle();
-			if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_A)) lift.toggle();
-			if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_B)) odomLift.toggle();
-			if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_X)) scraper.toggle();
-			if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_Y)) intakeLift.toggle();
-			
-			pros::delay(10);
+void opcontrol() {
+	chassis.setPose(0, 0, 270);
+	intake.brake();
+	double deadzone = 7.5; // deadzone for joystick input
+	chassis.setBrakeMode(pros::E_MOTOR_BRAKE_COAST);
+	pros::Task lever_task(lever_task_fn);
+	while (true) {
+		double fwd = controller.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_Y);
+		double turn = controller.get_analog(pros::E_CONTROLLER_ANALOG_RIGHT_X);
+		if (fabs(fwd) > deadzone || fabs(turn) > deadzone) {
+			left_motors.move(fwd + turn);
+			right_motors.move(fwd - turn);
+		} else {
+			left_motors.brake();
+			right_motors.brake();
 		}
+		
+		if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L1)) lever_target = LEVER_TOP;
+		else lever_target = LEVER_BOTTOM;
+		
+		if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_L2)) wing.toggle();
+		if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_A)) lift.toggle();
+		if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_B)) odomLift.toggle();
+		if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_X)) scraper.toggle();
+		if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_Y)) intakeLift.toggle();
+		
+		pros::delay(10);
 	}
+}
